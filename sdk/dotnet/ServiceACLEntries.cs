@@ -55,11 +55,11 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var entries = new List&lt;Fastly.ServiceACLEntries&gt;();
-    ///     foreach (var range in myservice.Acls.Apply(acls =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Acls.Apply(acls =&gt; .Where(d =&gt; {
+    ///         return d.Name == myaclName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -138,25 +138,23 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var entries = new List&lt;Fastly.ServiceACLEntries&gt;();
-    ///     foreach (var range in myservice.Acls.Apply(acls =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Acls.Apply(acls =&gt; .Where(d =&gt; {
+    ///         return d.Name == aclName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
     ///         entries.Add(new Fastly.ServiceACLEntries($"entries-{range.Key}", new()
     ///         {
-    ///             Entries = aclEntries.Select(e =&gt; 
-    ///             {
+    ///             Entries = aclEntries.Select(e =&gt; {
     ///                 return 
     ///                 {
     ///                     { "ip", e.Ip },
     ///                     { "comment", e.Comment },
     ///                 };
-    ///             }).ToList().Select(entry =&gt; 
-    ///             {
+    ///             }).ToList().Select(entry =&gt; {
     ///                 return new Fastly.Inputs.ServiceACLEntriesEntryArgs
     ///                 {
     ///                     Ip = entry.Ip,
@@ -215,11 +213,9 @@ namespace Pulumi.Fastly
     ///     var entries = new Fastly.ServiceACLEntries("entries", new()
     ///     {
     ///         ServiceId = myservice.Id,
-    ///         AclId = myservice.Acls.Apply(acls =&gt; .ToDictionary(item =&gt; {
-    ///             var d = item.Value;
+    ///         AclId = myservice.Acls.Apply(acls =&gt; .ToDictionary(d =&gt; {
     ///             return d.Name;
-    ///         }, item =&gt; {
-    ///             var d = item.Value;
+    ///         }, d =&gt; {
     ///             return d.AclId;
     ///         })[myaclName]),
     ///         Entries = new[]
@@ -257,11 +253,11 @@ namespace Pulumi.Fastly
     /// {
     ///     //...
     ///     var entries = new List&lt;Fastly.ServiceACLEntries&gt;();
-    ///     foreach (var range in .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in .Where(d =&gt; {
+    ///         return d.Name == myaclName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     }).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {

@@ -55,11 +55,11 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var myDynContent = new List&lt;Fastly.ServiceDynamicSnippetContent&gt;();
-    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .Where(d =&gt; {
+    ///         return d.Name == "My Dynamic Snippet";
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -117,11 +117,11 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var myDynContentOne = new List&lt;Fastly.ServiceDynamicSnippetContent&gt;();
-    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .Where(d =&gt; {
+    ///         return d.Name == "My Dynamic Snippet One";
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -135,11 +135,11 @@ namespace Pulumi.Fastly
     ///         }));
     ///     }
     ///     var myDynContentTwo = new List&lt;Fastly.ServiceDynamicSnippetContent&gt;();
-    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .Where(d =&gt; {
+    ///         return d.Name == "My Dynamic Snippet Two";
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -198,13 +198,11 @@ namespace Pulumi.Fastly
     ///     var myDynContent = new Fastly.ServiceDynamicSnippetContent("my_dyn_content", new()
     ///     {
     ///         ServiceId = myservice.Id,
-    ///         SnippetId = myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .ToDictionary(item =&gt; {
-    ///             var s = item.Value;
+    ///         SnippetId = myservice.Dynamicsnippets.Apply(dynamicsnippets =&gt; .ToDictionary(s =&gt; {
     ///             return s.Name;
-    ///         }, item =&gt; {
-    ///             var s = item.Value;
+    ///         }, s =&gt; {
     ///             return s.SnippetId;
-    ///         }).My_Dynamic_Snippet),
+    ///         })["My Dynamic Snippet"]),
     ///         Content = @"if ( req.url ) {
     ///  set req.http.my-snippet-test-header = ""true"";
     /// }",
@@ -233,11 +231,11 @@ namespace Pulumi.Fastly
     /// {
     ///     //...
     ///     var myDynContent = new List&lt;Fastly.ServiceDynamicSnippetContent&gt;();
-    ///     foreach (var range in .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in .Where(d =&gt; {
+    ///         return d.Name == "My Dynamic Snippet";
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     }).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
