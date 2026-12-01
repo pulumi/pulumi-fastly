@@ -52,8 +52,7 @@ namespace Pulumi.Fastly
     /// 
     ///     var example = new Aws.Route53domainsRegisteredDomain("example", new()
     ///     {
-    ///         NameServer = .Select(entry =&gt; 
-    ///         {
+    ///         NameServer = .Select(entry =&gt; {
     ///             return 
     ///             {
     ///                 { "name", entry },
@@ -97,21 +96,19 @@ namespace Pulumi.Fastly
     ///     }
     ///     var exampleTlsSubscription = new Fastly.TlsSubscription("example", new()
     ///     {
-    ///         Domains = exampleDomain.Select(domain =&gt; 
-    ///         {
+    ///         Domains = exampleDomain.Select(domain =&gt; {
     ///             return domain.Fqdn;
     ///         }).ToList(),
     ///         CertificateAuthority = "lets-encrypt",
     ///     });
     /// 
     ///     var domainValidation = new List&lt;Aws.Route53Record&gt;();
-    ///     foreach (var range in exampleTlsSubscription.Domains.Apply(domains =&gt; domains.ToDictionary(item =&gt; {
-    ///         var domain = item.Value;
+    ///     foreach (var range in exampleTlsSubscription.Domains.Apply(domains =&gt; domains.ToDictionary(domain =&gt; {
     ///         return domain;
-    ///     }, item =&gt; {
-    ///         var domain = item.Value;
-    ///         return exampleTlsSubscription.ManagedDnsChallenges.Apply(managedDnsChallenges =&gt; managedDnsChallenges.Where(obj =&gt; obj.RecordName == $"_acme-challenge.{domain}").Select(obj =&gt; 
-    ///         {
+    ///     }, domain =&gt; {
+    ///         return exampleTlsSubscription.ManagedDnsChallenges.Apply(managedDnsChallenges =&gt; managedDnsChallenges.Where(obj =&gt; {
+    ///             return obj.RecordName == $"_acme-challenge.{domain}";
+    ///         }).Select(obj =&gt; {
     ///             return obj;
     ///         }).ToList())[0];
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
@@ -206,8 +203,7 @@ namespace Pulumi.Fastly
     /// 
     ///     var example = new Aws.Route53domainsRegisteredDomain("example", new()
     ///     {
-    ///         NameServer = .Select(entry =&gt; 
-    ///         {
+    ///         NameServer = .Select(entry =&gt; {
     ///             return 
     ///             {
     ///                 { "name", entry },
@@ -251,31 +247,29 @@ namespace Pulumi.Fastly
     ///     }
     ///     var exampleTlsSubscription = new Fastly.TlsSubscription("example", new()
     ///     {
-    ///         Domains = exampleDomain.Select(domain =&gt; 
-    ///         {
+    ///         Domains = exampleDomain.Select(domain =&gt; {
     ///             return domain.Fqdn;
     ///         }).ToList(),
     ///         CertificateAuthority = "lets-encrypt",
     ///     });
     /// 
     ///     var domainValidation = new List&lt;Aws.Route53Record&gt;();
-    ///     foreach (var range in exampleTlsSubscription.Domains.Apply(domains =&gt; domains.ToDictionary(item =&gt; {
-    ///         var domain = item.Value;
+    ///     foreach (var range in exampleTlsSubscription.Domains.Apply(domains =&gt; domains.ToDictionary(domain =&gt; {
     ///         return Std.Replace.Invoke(new()
     ///         {
     ///             Text = domain,
     ///             Search = "*.",
     ///             Replace = "",
     ///         }).Result.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    ///     }, item =&gt; {
-    ///         var domain = item.Value;
-    ///         return exampleTlsSubscription.ManagedDnsChallenges.Apply(managedDnsChallenges =&gt; managedDnsChallenges.Where(obj =&gt; obj.RecordName == $"_acme-challenge.{Std.Replace.Invoke(new()
-    ///         {
-    ///             Text = domain,
-    ///             Search = "*.",
-    ///             Replace = "",
-    ///         }).Result}").Select(obj =&gt; 
-    ///         {
+    ///     }, domain =&gt; {
+    ///         return exampleTlsSubscription.ManagedDnsChallenges.Apply(managedDnsChallenges =&gt; managedDnsChallenges.Where(obj =&gt; {
+    ///             return obj.RecordName == $"_acme-challenge.{Std.Replace.Invoke(new()
+    ///             {
+    ///                 Text = domain,
+    ///                 Search = "*.",
+    ///                 Replace = "",
+    ///             }).Result}";
+    ///         }).Select(obj =&gt; {
     ///             return obj;
     ///         }).ToList())[0];
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
@@ -412,6 +406,7 @@ namespace Pulumi.Fastly
         /// The details required to configure DNS to respond to ACME DNS challenge in order to verify domain ownership.
         /// </summary>
         [Output("managedDnsChallenge")]
+        [Obsolete(@"Use 'managed_dns_challenges' attribute instead")]
         public Output<ImmutableDictionary<string, string>> ManagedDnsChallenge { get; private set; } = null!;
 
         /// <summary>

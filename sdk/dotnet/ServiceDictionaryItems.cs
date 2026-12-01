@@ -61,11 +61,11 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var items = new List&lt;Fastly.ServiceDictionaryItems&gt;();
-    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .Where(d =&gt; {
+    ///         return d.Name == mydictName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -126,11 +126,11 @@ namespace Pulumi.Fastly
     ///     });
     /// 
     ///     var items = new List&lt;Fastly.ServiceDictionaryItems&gt;();
-    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .Where(d =&gt; {
+    ///         return d.Name == mydict.Name;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -198,11 +198,11 @@ namespace Pulumi.Fastly
     /// 
     ///     // This resource is dynamically creating the items from the local variables through for expressions and functions.
     ///     var project = new List&lt;Fastly.ServiceDictionaryItems&gt;();
-    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in myservice.Dictionaries.Apply(dictionaries =&gt; .Where(d =&gt; {
+    ///         return d.Name == dictionaryName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name;
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     })).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {
@@ -210,11 +210,9 @@ namespace Pulumi.Fastly
     ///         {
     ///             ServiceId = myservice.Id,
     ///             DictionaryId = range.Value.DictionaryId,
-    ///             Items = hostDivisions.ToDictionary(item =&gt; {
-    ///                 var division = item.Value;
+    ///             Items = hostDivisions.ToDictionary(division =&gt; {
     ///                 return division;
-    ///             }, item =&gt; {
-    ///                 var division = item.Value;
+    ///             }, division =&gt; {
     ///                 return Std.Format.Invoke(new()
     ///                 {
     ///                     Input = "%s.%s",
@@ -273,11 +271,9 @@ namespace Pulumi.Fastly
     ///     var items = new Fastly.ServiceDictionaryItems("items", new()
     ///     {
     ///         ServiceId = myservice.Id,
-    ///         DictionaryId = myservice.Dictionaries.Apply(dictionaries =&gt; .ToDictionary(item =&gt; {
-    ///             var s = item.Value;
+    ///         DictionaryId = myservice.Dictionaries.Apply(dictionaries =&gt; .ToDictionary(s =&gt; {
     ///             return s.Name;
-    ///         }, item =&gt; {
-    ///             var s = item.Value;
+    ///         }, s =&gt; {
     ///             return s.DictionaryId;
     ///         })[mydictName]),
     ///         Items = 
@@ -310,11 +306,11 @@ namespace Pulumi.Fastly
     /// {
     ///     //...
     ///     var items = new List&lt;Fastly.ServiceDictionaryItems&gt;();
-    ///     foreach (var range in .ToDictionary(item =&gt; {
-    ///         var d = item.Value;
+    ///     foreach (var range in .Where(d =&gt; {
+    ///         return d.Name == mydictName;
+    ///     }).ToDictionary(d =&gt; {
     ///         return d.Name.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    ///     }, item =&gt; {
-    ///         var d = item.Value;
+    ///     }, d =&gt; {
     ///         return d;
     ///     }).Select(pair =&gt; new { pair.Key, pair.Value }))
     ///     {

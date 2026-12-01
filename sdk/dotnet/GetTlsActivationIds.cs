@@ -42,8 +42,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; 
-        ///         {
+        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; {
         ///             return a.Domain;
         ///         }).ToList(),
         ///     };
@@ -84,8 +83,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; 
-        ///         {
+        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; {
         ///             return a.Domain;
         ///         }).ToList(),
         ///     };
@@ -126,8 +124,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; 
-        ///         {
+        ///         ["activationDomains"] = (exampleGetTlsActivation).Values.Select(a =&gt; {
         ///             return a.Domain;
         ///         }).ToList(),
         ///     };

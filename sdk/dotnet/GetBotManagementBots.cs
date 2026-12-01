@@ -37,8 +37,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; 
-        ///         {
+        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; {
         ///             return b.BotId;
         ///         }).ToList(),
         ///     };
@@ -76,8 +75,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; 
-        ///         {
+        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; {
         ///             return b.BotId;
         ///         }).ToList(),
         ///     };
@@ -115,8 +113,7 @@ namespace Pulumi.Fastly
         /// 
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
-        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; 
-        ///         {
+        ///         ["aiCrawlerBotIds"] = .Select(b =&gt; {
         ///             return b.BotId;
         ///         }).ToList(),
         ///     };

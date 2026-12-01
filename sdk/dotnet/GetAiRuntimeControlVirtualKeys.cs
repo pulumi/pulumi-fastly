@@ -42,8 +42,7 @@ namespace Pulumi.Fastly
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
         ///         ["fastlyAiRuntimeControlVirtualKeysAll"] = anthropic.Apply(getAiRuntimeControlVirtualKeysResult =&gt; getAiRuntimeControlVirtualKeysResult.VirtualKeys),
-        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; 
-        ///         {
+        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; {
         ///             return key.Id;
         ///         }).ToList(),
         ///     };
@@ -86,8 +85,7 @@ namespace Pulumi.Fastly
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
         ///         ["fastlyAiRuntimeControlVirtualKeysAll"] = anthropic.Apply(getAiRuntimeControlVirtualKeysResult =&gt; getAiRuntimeControlVirtualKeysResult.VirtualKeys),
-        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; 
-        ///         {
+        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; {
         ///             return key.Id;
         ///         }).ToList(),
         ///     };
@@ -130,8 +128,7 @@ namespace Pulumi.Fastly
         ///     return new Dictionary&lt;string, object?&gt;
         ///     {
         ///         ["fastlyAiRuntimeControlVirtualKeysAll"] = anthropic.Apply(getAiRuntimeControlVirtualKeysResult =&gt; getAiRuntimeControlVirtualKeysResult.VirtualKeys),
-        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; 
-        ///         {
+        ///         ["fastlyAiRuntimeControlChatbotKeyIds"] = .Select(key =&gt; {
         ///             return key.Id;
         ///         }).ToList(),
         ///     };

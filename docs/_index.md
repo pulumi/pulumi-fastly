@@ -26,18 +26,12 @@ Pricing and signup information can be found at <https://www.fastly.com/signup>
 Use the navigation to the left to read about the available resources.
 ## Example Usage
 
-{{< chooser language "typescript,python,go,csharp,java,yaml,hcl" >}}
-{{% choosable language typescript %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: nodejs
-config:
-    fastly:apiKey:
-        value: test
-
+```bash
+pulumi config set fastly:apiKey test
 ```
 
+{{< chooser language "typescript,python,go,csharp,java,yaml,hcl" >}}
+{{% choosable language typescript %}}
 ```typescript
 import * as pulumi from "@pulumi/pulumi";
 import * as fastly from "@pulumi/fastly";
@@ -48,16 +42,6 @@ const myservice = new fastly.ServiceVcl("myservice", {name: "myawesometestservic
 
 {{% /choosable %}}
 {{% choosable language python %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: python
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```python
 import pulumi
 import pulumi_fastly as fastly
@@ -68,16 +52,6 @@ myservice = fastly.ServiceVcl("myservice", name="myawesometestservice")
 
 {{% /choosable %}}
 {{% choosable language csharp %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: dotnet
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```csharp
 using System.Collections.Generic;
 using System.Linq;
@@ -98,16 +72,6 @@ return await Deployment.RunAsync(() =>
 
 {{% /choosable %}}
 {{% choosable language go %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: go
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```go
 package main
 
@@ -133,16 +97,6 @@ func main() {
 {{% /choosable %}}
 {{% choosable language yaml %}}
 ```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: yaml
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
-```yaml
 resources:
   # Create a Service
   myservice:
@@ -153,16 +107,6 @@ resources:
 
 {{% /choosable %}}
 {{% choosable language java %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: java
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```java
 package generated_program;
 
@@ -232,18 +176,12 @@ Static credentials can be provided by adding a `apiKey` in-line:
 
 Usage:
 
-{{< chooser language "typescript,python,go,csharp,java,yaml,hcl" >}}
-{{% choosable language typescript %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: nodejs
-config:
-    fastly:apiKey:
-        value: test
-
+```bash
+pulumi config set fastly:apiKey test
 ```
 
+{{< chooser language "typescript,python,go,csharp,java,yaml,hcl" >}}
+{{% choosable language typescript %}}
 ```typescript
 import * as pulumi from "@pulumi/pulumi";
 import * as fastly from "@pulumi/fastly";
@@ -253,16 +191,6 @@ const myservice = new fastly.ServiceVcl("myservice", {});
 
 {{% /choosable %}}
 {{% choosable language python %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: python
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```python
 import pulumi
 import pulumi_fastly as fastly
@@ -272,16 +200,6 @@ myservice = fastly.ServiceVcl("myservice")
 
 {{% /choosable %}}
 {{% choosable language csharp %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: dotnet
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```csharp
 using System.Collections.Generic;
 using System.Linq;
@@ -298,16 +216,6 @@ return await Deployment.RunAsync(() =>
 
 {{% /choosable %}}
 {{% choosable language go %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: go
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```go
 package main
 
@@ -330,16 +238,6 @@ func main() {
 {{% /choosable %}}
 {{% choosable language yaml %}}
 ```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: yaml
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
-```yaml
 resources:
   myservice:
     type: fastly:ServiceVcl
@@ -347,16 +245,6 @@ resources:
 
 {{% /choosable %}}
 {{% choosable language java %}}
-```yaml
-# Pulumi.yaml provider configuration file
-name: configuration-example
-runtime: java
-config:
-    fastly:apiKey:
-        value: test
-
-```
-
 ```java
 package generated_program;
 
@@ -529,6 +417,7 @@ $ export FASTLY_API_KEY="afastlyapikey"
 $ pulumi preview
 ```
 ## Configuration Reference
+### Optional
 
 - `apiKey` (String) Fastly API Key from <https://app.fastly.com/#account>
 - `baseUrl` (String) Fastly API URL
