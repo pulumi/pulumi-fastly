@@ -9994,6 +9994,10 @@ class ServiceVclBackendArgsDict(TypedDict):
     """
     Client key attached to origin. Used when connecting to the backend
     """
+    ssl_enable_pq_kex: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+    """
     ssl_sni_hostname: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
     Configure SNI in the TLS handshake. Does not affect cert validation at all
@@ -10041,6 +10045,7 @@ class ServiceVclBackendArgs:
                  ssl_ciphers: pulumi.Input[Optional[_builtins.str]] = None,
                  ssl_client_cert: pulumi.Input[Optional[_builtins.str]] = None,
                  ssl_client_key: pulumi.Input[Optional[_builtins.str]] = None,
+                 ssl_enable_pq_kex: pulumi.Input[Optional[_builtins.str]] = None,
                  ssl_sni_hostname: pulumi.Input[Optional[_builtins.str]] = None,
                  use_ssl: pulumi.Input[Optional[_builtins.bool]] = None,
                  weight: pulumi.Input[Optional[_builtins.int]] = None):
@@ -10076,6 +10081,7 @@ class ServiceVclBackendArgs:
         :param pulumi.Input[_builtins.str] ssl_ciphers: Cipher list consisting of one or more cipher strings separated by colons. Commas or spaces are also acceptable separators but colons are normally used.
         :param pulumi.Input[_builtins.str] ssl_client_cert: Client certificate attached to origin. Used when connecting to the backend
         :param pulumi.Input[_builtins.str] ssl_client_key: Client key attached to origin. Used when connecting to the backend
+        :param pulumi.Input[_builtins.str] ssl_enable_pq_kex: Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
         :param pulumi.Input[_builtins.str] ssl_sni_hostname: Configure SNI in the TLS handshake. Does not affect cert validation at all
         :param pulumi.Input[_builtins.bool] use_ssl: Whether or not to use SSL to reach the Backend. Default `false`
         :param pulumi.Input[_builtins.int] weight: The [portion of traffic](https://docs.fastly.com/en/guides/load-balancing-configuration#how-weight-affects-load-balancing) to send to this Backend. Each Backend receives weight / total of the traffic. Default `100`
@@ -10140,6 +10146,8 @@ class ServiceVclBackendArgs:
             pulumi.set(__self__, "ssl_client_cert", ssl_client_cert)
         if ssl_client_key is not None:
             pulumi.set(__self__, "ssl_client_key", ssl_client_key)
+        if ssl_enable_pq_kex is not None:
+            pulumi.set(__self__, "ssl_enable_pq_kex", ssl_enable_pq_kex)
         if ssl_sni_hostname is not None:
             pulumi.set(__self__, "ssl_sni_hostname", ssl_sni_hostname)
         if use_ssl is not None:
@@ -10518,6 +10526,18 @@ class ServiceVclBackendArgs:
     @ssl_client_key.setter
     def ssl_client_key(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "ssl_client_key", value)
+
+    @_builtins.property
+    @pulumi.getter(name="sslEnablePqKex")
+    def ssl_enable_pq_kex(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+        """
+        return pulumi.get(self, "ssl_enable_pq_kex")
+
+    @ssl_enable_pq_kex.setter
+    def ssl_enable_pq_kex(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "ssl_enable_pq_kex", value)
 
     @_builtins.property
     @pulumi.getter(name="sslSniHostname")

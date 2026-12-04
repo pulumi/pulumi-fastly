@@ -7286,6 +7286,8 @@ class ServiceVclBackend(dict):
             suggest = "ssl_client_cert"
         elif key == "sslClientKey":
             suggest = "ssl_client_key"
+        elif key == "sslEnablePqKex":
+            suggest = "ssl_enable_pq_kex"
         elif key == "sslSniHostname":
             suggest = "ssl_sni_hostname"
         elif key == "useSsl":
@@ -7334,6 +7336,7 @@ class ServiceVclBackend(dict):
                  ssl_ciphers: Optional[_builtins.str] = None,
                  ssl_client_cert: Optional[_builtins.str] = None,
                  ssl_client_key: Optional[_builtins.str] = None,
+                 ssl_enable_pq_kex: Optional[_builtins.str] = None,
                  ssl_sni_hostname: Optional[_builtins.str] = None,
                  use_ssl: Optional[_builtins.bool] = None,
                  weight: Optional[_builtins.int] = None):
@@ -7369,6 +7372,7 @@ class ServiceVclBackend(dict):
         :param _builtins.str ssl_ciphers: Cipher list consisting of one or more cipher strings separated by colons. Commas or spaces are also acceptable separators but colons are normally used.
         :param _builtins.str ssl_client_cert: Client certificate attached to origin. Used when connecting to the backend
         :param _builtins.str ssl_client_key: Client key attached to origin. Used when connecting to the backend
+        :param _builtins.str ssl_enable_pq_kex: Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
         :param _builtins.str ssl_sni_hostname: Configure SNI in the TLS handshake. Does not affect cert validation at all
         :param _builtins.bool use_ssl: Whether or not to use SSL to reach the Backend. Default `false`
         :param _builtins.int weight: The [portion of traffic](https://docs.fastly.com/en/guides/load-balancing-configuration#how-weight-affects-load-balancing) to send to this Backend. Each Backend receives weight / total of the traffic. Default `100`
@@ -7433,6 +7437,8 @@ class ServiceVclBackend(dict):
             pulumi.set(__self__, "ssl_client_cert", ssl_client_cert)
         if ssl_client_key is not None:
             pulumi.set(__self__, "ssl_client_key", ssl_client_key)
+        if ssl_enable_pq_kex is not None:
+            pulumi.set(__self__, "ssl_enable_pq_kex", ssl_enable_pq_kex)
         if ssl_sni_hostname is not None:
             pulumi.set(__self__, "ssl_sni_hostname", ssl_sni_hostname)
         if use_ssl is not None:
@@ -7687,6 +7693,14 @@ class ServiceVclBackend(dict):
         Client key attached to origin. Used when connecting to the backend
         """
         return pulumi.get(self, "ssl_client_key")
+
+    @_builtins.property
+    @pulumi.getter(name="sslEnablePqKex")
+    def ssl_enable_pq_kex(self) -> Optional[_builtins.str]:
+        """
+        Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+        """
+        return pulumi.get(self, "ssl_enable_pq_kex")
 
     @_builtins.property
     @pulumi.getter(name="sslSniHostname")

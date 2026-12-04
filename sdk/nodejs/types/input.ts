@@ -2178,6 +2178,10 @@ export interface ServiceVclBackend {
      */
     sslClientKey?: pulumi.Input<string | undefined>;
     /**
+     * Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     */
+    sslEnablePqKex?: pulumi.Input<string | undefined>;
+    /**
      * Configure SNI in the TLS handshake. Does not affect cert validation at all
      */
     sslSniHostname?: pulumi.Input<string | undefined>;

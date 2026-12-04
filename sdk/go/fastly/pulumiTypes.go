@@ -11241,6 +11241,8 @@ type ServiceVclBackend struct {
 	SslClientCert *string `pulumi:"sslClientCert"`
 	// Client key attached to origin. Used when connecting to the backend
 	SslClientKey *string `pulumi:"sslClientKey"`
+	// Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+	SslEnablePqKex *string `pulumi:"sslEnablePqKex"`
 	// Configure SNI in the TLS handshake. Does not affect cert validation at all
 	SslSniHostname *string `pulumi:"sslSniHostname"`
 	// Whether or not to use SSL to reach the Backend. Default `false`
@@ -11323,6 +11325,8 @@ type ServiceVclBackendArgs struct {
 	SslClientCert pulumi.StringPtrInput `pulumi:"sslClientCert"`
 	// Client key attached to origin. Used when connecting to the backend
 	SslClientKey pulumi.StringPtrInput `pulumi:"sslClientKey"`
+	// Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+	SslEnablePqKex pulumi.StringPtrInput `pulumi:"sslEnablePqKex"`
 	// Configure SNI in the TLS handshake. Does not affect cert validation at all
 	SslSniHostname pulumi.StringPtrInput `pulumi:"sslSniHostname"`
 	// Whether or not to use SSL to reach the Backend. Default `false`
@@ -11535,6 +11539,11 @@ func (o ServiceVclBackendOutput) SslClientCert() pulumi.StringPtrOutput {
 // Client key attached to origin. Used when connecting to the backend
 func (o ServiceVclBackendOutput) SslClientKey() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ServiceVclBackend) *string { return v.SslClientKey }).(pulumi.StringPtrOutput)
+}
+
+// Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+func (o ServiceVclBackendOutput) SslEnablePqKex() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ServiceVclBackend) *string { return v.SslEnablePqKex }).(pulumi.StringPtrOutput)
 }
 
 // Configure SNI in the TLS handshake. Does not affect cert validation at all

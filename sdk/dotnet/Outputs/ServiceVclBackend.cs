@@ -138,6 +138,10 @@ namespace Pulumi.Fastly.Outputs
         /// </summary>
         public readonly string? SslClientKey;
         /// <summary>
+        /// Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `True`, `False`, or `Default`. `Default` follows the platform default. Default `Default`
+        /// </summary>
+        public readonly string? SslEnablePqKex;
+        /// <summary>
         /// Configure SNI in the TLS handshake. Does not affect cert validation at all
         /// </summary>
         public readonly string? SslSniHostname;
@@ -214,6 +218,8 @@ namespace Pulumi.Fastly.Outputs
 
             string? sslClientKey,
 
+            string? sslEnablePqKex,
+
             string? sslSniHostname,
 
             bool? useSsl,
@@ -251,6 +257,7 @@ namespace Pulumi.Fastly.Outputs
             SslCiphers = sslCiphers;
             SslClientCert = sslClientCert;
             SslClientKey = sslClientKey;
+            SslEnablePqKex = sslEnablePqKex;
             SslSniHostname = sslSniHostname;
             UseSsl = useSsl;
             Weight = weight;

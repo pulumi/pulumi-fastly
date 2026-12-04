@@ -219,6 +219,12 @@ namespace Pulumi.Fastly.Inputs
         }
 
         /// <summary>
+        /// Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `True`, `False`, or `Default`. `Default` follows the platform default. Default `Default`
+        /// </summary>
+        [Input("sslEnablePqKex")]
+        public Input<string>? SslEnablePqKex { get; set; }
+
+        /// <summary>
         /// Configure SNI in the TLS handshake. Does not affect cert validation at all
         /// </summary>
         [Input("sslSniHostname")]
