@@ -2933,6 +2933,10 @@ export interface ServiceVclBackend {
      */
     sslClientKey?: string;
     /**
+     * Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     */
+    sslEnablePqKex?: string;
+    /**
      * Configure SNI in the TLS handshake. Does not affect cert validation at all
      */
     sslSniHostname?: string;

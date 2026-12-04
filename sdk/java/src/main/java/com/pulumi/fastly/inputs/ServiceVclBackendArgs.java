@@ -484,6 +484,21 @@ public final class ServiceVclBackendArgs extends com.pulumi.resources.ResourceAr
     }
 
     /**
+     * Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     * 
+     */
+    @Import(name="sslEnablePqKex")
+    private @Nullable Output<String> sslEnablePqKex;
+
+    /**
+     * @return Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     * 
+     */
+    public Optional<Output<String>> sslEnablePqKex() {
+        return Optional.ofNullable(this.sslEnablePqKex);
+    }
+
+    /**
      * Configure SNI in the TLS handshake. Does not affect cert validation at all
      * 
      */
@@ -562,6 +577,7 @@ public final class ServiceVclBackendArgs extends com.pulumi.resources.ResourceAr
         this.sslCiphers = $.sslCiphers;
         this.sslClientCert = $.sslClientCert;
         this.sslClientKey = $.sslClientKey;
+        this.sslEnablePqKex = $.sslEnablePqKex;
         this.sslSniHostname = $.sslSniHostname;
         this.useSsl = $.useSsl;
         this.weight = $.weight;
@@ -1234,6 +1250,27 @@ public final class ServiceVclBackendArgs extends com.pulumi.resources.ResourceAr
          */
         public Builder sslClientKey(String sslClientKey) {
             return sslClientKey(Output.of(sslClientKey));
+        }
+
+        /**
+         * @param sslEnablePqKex Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+         * 
+         * @return builder
+         * 
+         */
+        public Builder sslEnablePqKex(@Nullable Output<String> sslEnablePqKex) {
+            $.sslEnablePqKex = sslEnablePqKex;
+            return this;
+        }
+
+        /**
+         * @param sslEnablePqKex Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+         * 
+         * @return builder
+         * 
+         */
+        public Builder sslEnablePqKex(String sslEnablePqKex) {
+            return sslEnablePqKex(Output.of(sslEnablePqKex));
         }
 
         /**

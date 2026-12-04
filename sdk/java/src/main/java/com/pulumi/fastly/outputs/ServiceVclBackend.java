@@ -170,6 +170,11 @@ public final class ServiceVclBackend {
      */
     private @Nullable String sslClientKey;
     /**
+     * @return Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     * 
+     */
+    private @Nullable String sslEnablePqKex;
+    /**
      * @return Configure SNI in the TLS handshake. Does not affect cert validation at all
      * 
      */
@@ -404,6 +409,13 @@ public final class ServiceVclBackend {
         return Optional.ofNullable(this.sslClientKey);
     }
     /**
+     * @return Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. One of `true`, `false`, or `default`. `default` follows the platform default. Default `default`
+     * 
+     */
+    public Optional<String> sslEnablePqKex() {
+        return Optional.ofNullable(this.sslEnablePqKex);
+    }
+    /**
      * @return Configure SNI in the TLS handshake. Does not affect cert validation at all
      * 
      */
@@ -465,6 +477,7 @@ public final class ServiceVclBackend {
         private @Nullable String sslCiphers;
         private @Nullable String sslClientCert;
         private @Nullable String sslClientKey;
+        private @Nullable String sslEnablePqKex;
         private @Nullable String sslSniHostname;
         private @Nullable Boolean useSsl;
         private @Nullable Integer weight;
@@ -502,6 +515,7 @@ public final class ServiceVclBackend {
     	      this.sslCiphers = defaults.sslCiphers;
     	      this.sslClientCert = defaults.sslClientCert;
     	      this.sslClientKey = defaults.sslClientKey;
+    	      this.sslEnablePqKex = defaults.sslEnablePqKex;
     	      this.sslSniHostname = defaults.sslSniHostname;
     	      this.useSsl = defaults.useSsl;
     	      this.weight = defaults.weight;
@@ -698,6 +712,12 @@ public final class ServiceVclBackend {
             return this;
         }
         @CustomType.Setter
+        public Builder sslEnablePqKex(@Nullable String sslEnablePqKex) {
+
+            this.sslEnablePqKex = sslEnablePqKex;
+            return this;
+        }
+        @CustomType.Setter
         public Builder sslSniHostname(@Nullable String sslSniHostname) {
 
             this.sslSniHostname = sslSniHostname;
@@ -748,6 +768,7 @@ public final class ServiceVclBackend {
             _resultValue.sslCiphers = sslCiphers;
             _resultValue.sslClientCert = sslClientCert;
             _resultValue.sslClientKey = sslClientKey;
+            _resultValue.sslEnablePqKex = sslEnablePqKex;
             _resultValue.sslSniHostname = sslSniHostname;
             _resultValue.useSsl = useSsl;
             _resultValue.weight = weight;
