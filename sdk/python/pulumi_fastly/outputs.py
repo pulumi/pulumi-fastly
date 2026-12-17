@@ -16,6 +16,7 @@ from . import _utilities
 from . import outputs
 
 __all__ = [
+    'AiRuntimeControlVirtualKeyFailoverPolicyTarget',
     'AlertDimensions',
     'AlertEvaluationStrategy',
     'CustomDashboardDashboardItem',
@@ -183,6 +184,41 @@ __all__ = [
     'GetTsigKeysKeyResult',
     'GetVclSnippetsVclSnippetResult',
 ]
+
+@pulumi.output_type
+class AiRuntimeControlVirtualKeyFailoverPolicyTarget(dict):
+    @staticmethod
+    def __key_warning(key: str):
+        suggest = None
+        if key == "providerConnectionId":
+            suggest = "provider_connection_id"
+
+        if suggest:
+            pulumi.log.warn(f"Key '{key}' not found in AiRuntimeControlVirtualKeyFailoverPolicyTarget. Access the value via the '{suggest}' property getter instead.")
+
+    def __getitem__(self, key: str) -> Any:
+        AiRuntimeControlVirtualKeyFailoverPolicyTarget.__key_warning(key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default = None) -> Any:
+        AiRuntimeControlVirtualKeyFailoverPolicyTarget.__key_warning(key)
+        return super().get(key, default)
+
+    def __init__(__self__, *,
+                 provider_connection_id: _builtins.str):
+        """
+        :param _builtins.str provider_connection_id: The ID of the provider connection.
+        """
+        pulumi.set(__self__, "provider_connection_id", provider_connection_id)
+
+    @_builtins.property
+    @pulumi.getter(name="providerConnectionId")
+    def provider_connection_id(self) -> _builtins.str:
+        """
+        The ID of the provider connection.
+        """
+        return pulumi.get(self, "provider_connection_id")
+
 
 @pulumi.output_type
 class AlertDimensions(dict):
@@ -15269,35 +15305,49 @@ class TlsSubscriptionManagedHttpChallenge(dict):
 @pulumi.output_type
 class GetAiRuntimeControlProviderConnectionsProviderConnectionResult(dict):
     def __init__(__self__, *,
+                 auth_type: _builtins.str,
                  base_url: _builtins.str,
                  created_at: _builtins.str,
                  id: _builtins.str,
                  models: Sequence[_builtins.str],
                  name: _builtins.str,
+                 region: _builtins.str,
                  secret_id: _builtins.str,
                  updated_at: _builtins.str):
         """
-        :param _builtins.str base_url: The base URL of the provider's API.
+        :param _builtins.str auth_type: How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+        :param _builtins.str base_url: The base URL of the provider's API. Only set for `api-key` connections.
         :param _builtins.str created_at: Timestamp (UTC) of when the provider connection was created.
         :param _builtins.str id: The ID of the provider connection.
         :param Sequence[_builtins.str] models: The AI model identifiers this provider connection is allowed to use.
         :param _builtins.str name: The display name of the provider connection.
+        :param _builtins.str region: The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
         :param _builtins.str secret_id: An opaque identifier for the secret material backing this provider connection. Not the secret itself.
         :param _builtins.str updated_at: Timestamp (UTC) of when the provider connection was last updated.
         """
+        pulumi.set(__self__, "auth_type", auth_type)
         pulumi.set(__self__, "base_url", base_url)
         pulumi.set(__self__, "created_at", created_at)
         pulumi.set(__self__, "id", id)
         pulumi.set(__self__, "models", models)
         pulumi.set(__self__, "name", name)
+        pulumi.set(__self__, "region", region)
         pulumi.set(__self__, "secret_id", secret_id)
         pulumi.set(__self__, "updated_at", updated_at)
+
+    @_builtins.property
+    @pulumi.getter(name="authType")
+    def auth_type(self) -> _builtins.str:
+        """
+        How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+        """
+        return pulumi.get(self, "auth_type")
 
     @_builtins.property
     @pulumi.getter(name="baseUrl")
     def base_url(self) -> _builtins.str:
         """
-        The base URL of the provider's API.
+        The base URL of the provider's API. Only set for `api-key` connections.
         """
         return pulumi.get(self, "base_url")
 
@@ -15332,6 +15382,14 @@ class GetAiRuntimeControlProviderConnectionsProviderConnectionResult(dict):
         The display name of the provider connection.
         """
         return pulumi.get(self, "name")
+
+    @_builtins.property
+    @pulumi.getter
+    def region(self) -> _builtins.str:
+        """
+        The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+        """
+        return pulumi.get(self, "region")
 
     @_builtins.property
     @pulumi.getter(name="secretId")
@@ -15454,6 +15512,12 @@ class GetAiRuntimeControlVirtualKeysVirtualKeyResult(dict):
                  model: _builtins.str,
                  name: _builtins.str,
                  provider: _builtins.str,
+                 rpm_limit: _builtins.int,
+                 security_action: _builtins.str,
+                 security_enabled: _builtins.bool,
+                 spend_limit_enabled: _builtins.bool,
+                 spend_limit_enabled_on: _builtins.str,
+                 tpm_limit: _builtins.int,
                  type: _builtins.str,
                  updated_at: _builtins.str,
                  user_id: _builtins.str,
@@ -15469,6 +15533,12 @@ class GetAiRuntimeControlVirtualKeysVirtualKeyResult(dict):
         :param _builtins.str model: The AI model identifier.
         :param _builtins.str name: The display name of the virtual key.
         :param _builtins.str provider: The AI model provider name.
+        :param _builtins.int rpm_limit: The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+        :param _builtins.str security_action: The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+        :param _builtins.bool security_enabled: Whether AI Firewall is enabled for requests made with the virtual key.
+        :param _builtins.bool spend_limit_enabled: Whether spend tracking is enabled for the virtual key.
+        :param _builtins.str spend_limit_enabled_on: Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Empty if it has never been enabled.
+        :param _builtins.int tpm_limit: The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
         :param _builtins.str type: The type of the resource.
         :param _builtins.str updated_at: Timestamp (UTC) of when the virtual key was last updated.
         :param _builtins.str user_id: The ID of the user who created the virtual key.
@@ -15484,6 +15554,12 @@ class GetAiRuntimeControlVirtualKeysVirtualKeyResult(dict):
         pulumi.set(__self__, "model", model)
         pulumi.set(__self__, "name", name)
         pulumi.set(__self__, "provider", provider)
+        pulumi.set(__self__, "rpm_limit", rpm_limit)
+        pulumi.set(__self__, "security_action", security_action)
+        pulumi.set(__self__, "security_enabled", security_enabled)
+        pulumi.set(__self__, "spend_limit_enabled", spend_limit_enabled)
+        pulumi.set(__self__, "spend_limit_enabled_on", spend_limit_enabled_on)
+        pulumi.set(__self__, "tpm_limit", tpm_limit)
         pulumi.set(__self__, "type", type)
         pulumi.set(__self__, "updated_at", updated_at)
         pulumi.set(__self__, "user_id", user_id)
@@ -15568,6 +15644,54 @@ class GetAiRuntimeControlVirtualKeysVirtualKeyResult(dict):
         The AI model provider name.
         """
         return pulumi.get(self, "provider")
+
+    @_builtins.property
+    @pulumi.getter(name="rpmLimit")
+    def rpm_limit(self) -> _builtins.int:
+        """
+        The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+        """
+        return pulumi.get(self, "rpm_limit")
+
+    @_builtins.property
+    @pulumi.getter(name="securityAction")
+    def security_action(self) -> _builtins.str:
+        """
+        The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+        """
+        return pulumi.get(self, "security_action")
+
+    @_builtins.property
+    @pulumi.getter(name="securityEnabled")
+    def security_enabled(self) -> _builtins.bool:
+        """
+        Whether AI Firewall is enabled for requests made with the virtual key.
+        """
+        return pulumi.get(self, "security_enabled")
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabled")
+    def spend_limit_enabled(self) -> _builtins.bool:
+        """
+        Whether spend tracking is enabled for the virtual key.
+        """
+        return pulumi.get(self, "spend_limit_enabled")
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabledOn")
+    def spend_limit_enabled_on(self) -> _builtins.str:
+        """
+        Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Empty if it has never been enabled.
+        """
+        return pulumi.get(self, "spend_limit_enabled_on")
+
+    @_builtins.property
+    @pulumi.getter(name="tpmLimit")
+    def tpm_limit(self) -> _builtins.int:
+        """
+        The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+        """
+        return pulumi.get(self, "tpm_limit")
 
     @_builtins.property
     @pulumi.getter

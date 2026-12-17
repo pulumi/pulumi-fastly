@@ -10,6 +10,8 @@ import com.pulumi.core.internal.Codegen;
 import com.pulumi.fastly.AiRuntimeControlVirtualKeyArgs;
 import com.pulumi.fastly.Utilities;
 import com.pulumi.fastly.inputs.AiRuntimeControlVirtualKeyState;
+import java.lang.Boolean;
+import java.lang.Integer;
 import java.lang.String;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +24,8 @@ import javax.annotation.Nullable;
  * 
  * &gt; **Note:** Deleting a virtual key also deletes any security configuration
  * associated with the key.
+ * 
+ * &gt; **Note:** Clearing `expiresAt` forces a new virtual key to be created.
  * 
  * ## Example Usage
  * 
@@ -51,9 +55,47 @@ import javax.annotation.Nullable;
  *     public static void stack(Context ctx) {
  *         var demo = new AiRuntimeControlVirtualKey("demo", AiRuntimeControlVirtualKeyArgs.builder()
  *             .name("prod website chatbot")
- *             .model("claude-sonnet-4-20250514")
  *             .providerName("Anthropic")
  *             .expiresAt("2026-08-05T17:13:36Z")
+ *             .build());
+ * 
+ *     }
+ * }
+ * }
+ * </pre>
+ * 
+ * With AI Firewall and rate limits:
+ * 
+ * <pre>
+ * {@code
+ * package generated_program;
+ * 
+ * import com.pulumi.Context;
+ * import com.pulumi.Pulumi;
+ * import com.pulumi.core.Output;
+ * import com.pulumi.fastly.AiRuntimeControlVirtualKey;
+ * import com.pulumi.fastly.AiRuntimeControlVirtualKeyArgs;
+ * import java.util.ArrayList;
+ * import java.util.Arrays;
+ * import java.util.Map;
+ * import java.io.File;
+ * import java.nio.file.Files;
+ * import java.nio.file.Paths;
+ * 
+ * public class App {
+ *     public static void main(String[] args) {
+ *         Pulumi.run(App::stack);
+ *     }
+ * 
+ *     public static void stack(Context ctx) {
+ *         var demo = new AiRuntimeControlVirtualKey("demo", AiRuntimeControlVirtualKeyArgs.builder()
+ *             .name("prod website chatbot")
+ *             .providerName("Anthropic")
+ *             .securityEnabled(true)
+ *             .securityAction("block")
+ *             .rpmLimit(60)
+ *             .tpmLimit(100000)
+ *             .spendLimitEnabled(true)
  *             .build());
  * 
  *     }
@@ -117,14 +159,14 @@ public class AiRuntimeControlVirtualKey extends com.pulumi.resources.CustomResou
         return this.createdBy;
     }
     /**
-     * The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      * 
      */
     @Export(name="expiresAt", refs={String.class}, tree="[0]")
     private Output</* @Nullable */ String> expiresAt;
 
     /**
-     * @return The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * @return The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      * 
      */
     public Output<Optional<String>> expiresAt() {
@@ -185,6 +227,90 @@ public class AiRuntimeControlVirtualKey extends com.pulumi.resources.CustomResou
      */
     public Output<String> providerName() {
         return this.providerName;
+    }
+    /**
+     * The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    @Export(name="rpmLimit", refs={Integer.class}, tree="[0]")
+    private Output</* @Nullable */ Integer> rpmLimit;
+
+    /**
+     * @return The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    public Output<Optional<Integer>> rpmLimit() {
+        return Codegen.optional(this.rpmLimit);
+    }
+    /**
+     * The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     * 
+     */
+    @Export(name="securityAction", refs={String.class}, tree="[0]")
+    private Output<String> securityAction;
+
+    /**
+     * @return The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     * 
+     */
+    public Output<String> securityAction() {
+        return this.securityAction;
+    }
+    /**
+     * Whether AI Firewall is enabled for requests made with this virtual key.
+     * 
+     */
+    @Export(name="securityEnabled", refs={Boolean.class}, tree="[0]")
+    private Output<Boolean> securityEnabled;
+
+    /**
+     * @return Whether AI Firewall is enabled for requests made with this virtual key.
+     * 
+     */
+    public Output<Boolean> securityEnabled() {
+        return this.securityEnabled;
+    }
+    /**
+     * Whether spend tracking is enabled for this virtual key. Default `false`.
+     * 
+     */
+    @Export(name="spendLimitEnabled", refs={Boolean.class}, tree="[0]")
+    private Output</* @Nullable */ Boolean> spendLimitEnabled;
+
+    /**
+     * @return Whether spend tracking is enabled for this virtual key. Default `false`.
+     * 
+     */
+    public Output<Optional<Boolean>> spendLimitEnabled() {
+        return Codegen.optional(this.spendLimitEnabled);
+    }
+    /**
+     * Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     * 
+     */
+    @Export(name="spendLimitEnabledOn", refs={String.class}, tree="[0]")
+    private Output<String> spendLimitEnabledOn;
+
+    /**
+     * @return Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     * 
+     */
+    public Output<String> spendLimitEnabledOn() {
+        return this.spendLimitEnabledOn;
+    }
+    /**
+     * The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    @Export(name="tpmLimit", refs={Integer.class}, tree="[0]")
+    private Output</* @Nullable */ Integer> tpmLimit;
+
+    /**
+     * @return The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    public Output<Optional<Integer>> tpmLimit() {
+        return Codegen.optional(this.tpmLimit);
     }
     /**
      * The type of the resource.

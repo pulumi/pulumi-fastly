@@ -14,7 +14,11 @@ namespace Pulumi.Fastly.Outputs
     public sealed class GetAiRuntimeControlProviderConnectionsProviderConnectionResult
     {
         /// <summary>
-        /// The base URL of the provider's API.
+        /// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+        /// </summary>
+        public readonly string AuthType;
+        /// <summary>
+        /// The base URL of the provider's API. Only set for `api-key` connections.
         /// </summary>
         public readonly string BaseUrl;
         /// <summary>
@@ -34,6 +38,10 @@ namespace Pulumi.Fastly.Outputs
         /// </summary>
         public readonly string Name;
         /// <summary>
+        /// The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+        /// </summary>
+        public readonly string Region;
+        /// <summary>
         /// An opaque identifier for the secret material backing this provider connection. Not the secret itself.
         /// </summary>
         public readonly string SecretId;
@@ -44,6 +52,8 @@ namespace Pulumi.Fastly.Outputs
 
         [OutputConstructor]
         private GetAiRuntimeControlProviderConnectionsProviderConnectionResult(
+            string authType,
+
             string baseUrl,
 
             string createdAt,
@@ -54,15 +64,19 @@ namespace Pulumi.Fastly.Outputs
 
             string name,
 
+            string region,
+
             string secretId,
 
             string updatedAt)
         {
+            AuthType = authType;
             BaseUrl = baseUrl;
             CreatedAt = createdAt;
             Id = id;
             Models = models;
             Name = name;
+            Region = region;
             SecretId = secretId;
             UpdatedAt = updatedAt;
         }

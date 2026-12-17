@@ -15,16 +15,17 @@ namespace Pulumi.Fastly
     /// with the set of models the connection is allowed to use. Each customer account is
     /// limited to 25 provider connections.
     /// 
-    /// &gt; **Note:** A provider connection cannot be deleted while it is still referenced
-    /// by a virtual key's failover policy.
+    /// &gt; **Note:** Deleting a provider connection removes it from any virtual key
+    /// failover policies that reference it.
     /// 
-    /// &gt; **Note:** The API never returns the provider's `ApiKey`, so its value cannot
-    /// be reconciled against the remote state. Terraform will only update it when the
-    /// configured value changes.
+    /// &gt; **Note:** The API never returns the connection's credentials (`ApiKey`, or the
+    /// IAM fields such as `CustomerRoleArn` and `PoolId`), so their values cannot be
+    /// reconciled against the remote state. Terraform will only update them when the
+    /// configured values change.
     /// 
     /// ## Example Usage
     /// 
-    /// Basic usage:
+    /// Basic usage, authenticating with the provider's API key:
     /// 
     /// ```csharp
     /// using System.Collections.Generic;
@@ -49,6 +50,60 @@ namespace Pulumi.Fastly
     /// });
     /// ```
     /// 
+    /// Amazon Bedrock, authenticating with an IAM role in your AWS account:
+    /// 
+    /// ```csharp
+    /// using System.Collections.Generic;
+    /// using System.Linq;
+    /// using Pulumi;
+    /// using Fastly = Pulumi.Fastly;
+    /// 
+    /// return await Deployment.RunAsync(() =&gt; 
+    /// {
+    ///     var bedrock = new Fastly.AiRuntimeControlProviderConnection("bedrock", new()
+    ///     {
+    ///         Name = "bedrock",
+    ///         AuthType = "aws-iam",
+    ///         Region = "us-east-1",
+    ///         CustomerRoleArn = "arn:aws:iam::123456789012:role/FastlyBedrockAccess",
+    ///         Models = new[]
+    ///         {
+    ///             "anthropic.claude-sonnet-4-20250514-v1:0",
+    ///         },
+    ///     });
+    /// 
+    /// });
+    /// ```
+    /// 
+    /// Google Vertex AI, authenticating with workload identity federation:
+    /// 
+    /// ```csharp
+    /// using System.Collections.Generic;
+    /// using System.Linq;
+    /// using Pulumi;
+    /// using Fastly = Pulumi.Fastly;
+    /// 
+    /// return await Deployment.RunAsync(() =&gt; 
+    /// {
+    ///     var vertex = new Fastly.AiRuntimeControlProviderConnection("vertex", new()
+    ///     {
+    ///         Name = "vertex",
+    ///         AuthType = "gcp-iam",
+    ///         Region = "us-central1",
+    ///         PoolId = "fastly-pool",
+    ///         WorkloadProviderId = "fastly-provider",
+    ///         ServiceAccountEmail = "arc@example-project.iam.gserviceaccount.com",
+    ///         ProjectId = "example-project",
+    ///         ProjectNumber = "123456789012",
+    ///         Models = new[]
+    ///         {
+    ///             "claude-sonnet-4@20250514",
+    ///         },
+    ///     });
+    /// 
+    /// });
+    /// ```
+    /// 
     /// ## Import
     /// 
     /// Fastly AI Runtime Control provider connections can be imported using their ID, e.g.
@@ -57,22 +112,28 @@ namespace Pulumi.Fastly
     /// $ pulumi import fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection demo xxxxxxxxxxxxxxxxxxxx
     /// ```
     /// 
-    /// Note that `ApiKey` cannot be imported, since the API does not return it.
+    /// Note that credentials cannot be imported, since the API does not return them.
     /// </summary>
     [FastlyResourceType("fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection")]
     public partial class AiRuntimeControlProviderConnection : global::Pulumi.CustomResource
     {
         /// <summary>
-        /// The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// The provider's secret API key. Required when `AuthType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         /// </summary>
         [Output("apiKey")]
-        public Output<string> ApiKey { get; private set; } = null!;
+        public Output<string?> ApiKey { get; private set; } = null!;
 
         /// <summary>
-        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        /// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        /// </summary>
+        [Output("authType")]
+        public Output<string?> AuthType { get; private set; } = null!;
+
+        /// <summary>
+        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `AuthType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         /// </summary>
         [Output("baseUrl")]
-        public Output<string> BaseUrl { get; private set; } = null!;
+        public Output<string?> BaseUrl { get; private set; } = null!;
 
         /// <summary>
         /// Timestamp (UTC) of when the provider connection was created.
@@ -81,16 +142,46 @@ namespace Pulumi.Fastly
         public Output<string> CreatedAt { get; private set; } = null!;
 
         /// <summary>
+        /// The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `AuthType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("customerRoleArn")]
+        public Output<string?> CustomerRoleArn { get; private set; } = null!;
+
+        /// <summary>
         /// The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
         /// </summary>
         [Output("models")]
         public Output<ImmutableArray<string>> Models { get; private set; } = null!;
 
         /// <summary>
-        /// The display name of the provider connection. Changing this forces a new provider connection to be created.
+        /// The display name of the provider connection. Must be `Bedrock` when `AuthType` is `aws-iam`, and `Vertex` when `AuthType` is `gcp-iam`. Changing this forces a new provider connection to be created.
         /// </summary>
         [Output("name")]
         public Output<string> Name { get; private set; } = null!;
+
+        /// <summary>
+        /// The Google Cloud workload identity pool ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("poolId")]
+        public Output<string?> PoolId { get; private set; } = null!;
+
+        /// <summary>
+        /// The Google Cloud project ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("projectId")]
+        public Output<string?> ProjectId { get; private set; } = null!;
+
+        /// <summary>
+        /// The Google Cloud project number. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("projectNumber")]
+        public Output<string?> ProjectNumber { get; private set; } = null!;
+
+        /// <summary>
+        /// The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `AuthType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        /// </summary>
+        [Output("region")]
+        public Output<string?> Region { get; private set; } = null!;
 
         /// <summary>
         /// An opaque identifier for the secret material backing this provider connection. Not the secret itself.
@@ -99,10 +190,22 @@ namespace Pulumi.Fastly
         public Output<string> SecretId { get; private set; } = null!;
 
         /// <summary>
+        /// The email of the Google Cloud service account to impersonate. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("serviceAccountEmail")]
+        public Output<string?> ServiceAccountEmail { get; private set; } = null!;
+
+        /// <summary>
         /// Timestamp (UTC) of when the provider connection was last updated.
         /// </summary>
         [Output("updatedAt")]
         public Output<string> UpdatedAt { get; private set; } = null!;
+
+        /// <summary>
+        /// The Google Cloud workload identity provider ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Output("workloadProviderId")]
+        public Output<string?> WorkloadProviderId { get; private set; } = null!;
 
 
         /// <summary>
@@ -154,11 +257,11 @@ namespace Pulumi.Fastly
 
     public sealed class AiRuntimeControlProviderConnectionArgs : global::Pulumi.ResourceArgs
     {
-        [Input("apiKey", required: true)]
+        [Input("apiKey")]
         private Input<string>? _apiKey;
 
         /// <summary>
-        /// The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// The provider's secret API key. Required when `AuthType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         /// </summary>
         public Input<string>? ApiKey
         {
@@ -171,10 +274,22 @@ namespace Pulumi.Fastly
         }
 
         /// <summary>
-        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        /// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
         /// </summary>
-        [Input("baseUrl", required: true)]
-        public Input<string> BaseUrl { get; set; } = null!;
+        [Input("authType")]
+        public Input<string>? AuthType { get; set; }
+
+        /// <summary>
+        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `AuthType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        /// </summary>
+        [Input("baseUrl")]
+        public Input<string>? BaseUrl { get; set; }
+
+        /// <summary>
+        /// The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `AuthType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("customerRoleArn")]
+        public Input<string>? CustomerRoleArn { get; set; }
 
         [Input("models", required: true)]
         private InputList<string>? _models;
@@ -189,10 +304,46 @@ namespace Pulumi.Fastly
         }
 
         /// <summary>
-        /// The display name of the provider connection. Changing this forces a new provider connection to be created.
+        /// The display name of the provider connection. Must be `Bedrock` when `AuthType` is `aws-iam`, and `Vertex` when `AuthType` is `gcp-iam`. Changing this forces a new provider connection to be created.
         /// </summary>
         [Input("name")]
         public Input<string>? Name { get; set; }
+
+        /// <summary>
+        /// The Google Cloud workload identity pool ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("poolId")]
+        public Input<string>? PoolId { get; set; }
+
+        /// <summary>
+        /// The Google Cloud project ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("projectId")]
+        public Input<string>? ProjectId { get; set; }
+
+        /// <summary>
+        /// The Google Cloud project number. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("projectNumber")]
+        public Input<string>? ProjectNumber { get; set; }
+
+        /// <summary>
+        /// The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `AuthType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        /// </summary>
+        [Input("region")]
+        public Input<string>? Region { get; set; }
+
+        /// <summary>
+        /// The email of the Google Cloud service account to impersonate. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("serviceAccountEmail")]
+        public Input<string>? ServiceAccountEmail { get; set; }
+
+        /// <summary>
+        /// The Google Cloud workload identity provider ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("workloadProviderId")]
+        public Input<string>? WorkloadProviderId { get; set; }
 
         public AiRuntimeControlProviderConnectionArgs()
         {
@@ -206,7 +357,7 @@ namespace Pulumi.Fastly
         private Input<string>? _apiKey;
 
         /// <summary>
-        /// The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// The provider's secret API key. Required when `AuthType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         /// </summary>
         public Input<string>? ApiKey
         {
@@ -219,7 +370,13 @@ namespace Pulumi.Fastly
         }
 
         /// <summary>
-        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        /// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        /// </summary>
+        [Input("authType")]
+        public Input<string>? AuthType { get; set; }
+
+        /// <summary>
+        /// The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `AuthType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         /// </summary>
         [Input("baseUrl")]
         public Input<string>? BaseUrl { get; set; }
@@ -229,6 +386,12 @@ namespace Pulumi.Fastly
         /// </summary>
         [Input("createdAt")]
         public Input<string>? CreatedAt { get; set; }
+
+        /// <summary>
+        /// The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `AuthType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("customerRoleArn")]
+        public Input<string>? CustomerRoleArn { get; set; }
 
         [Input("models")]
         private InputList<string>? _models;
@@ -243,10 +406,34 @@ namespace Pulumi.Fastly
         }
 
         /// <summary>
-        /// The display name of the provider connection. Changing this forces a new provider connection to be created.
+        /// The display name of the provider connection. Must be `Bedrock` when `AuthType` is `aws-iam`, and `Vertex` when `AuthType` is `gcp-iam`. Changing this forces a new provider connection to be created.
         /// </summary>
         [Input("name")]
         public Input<string>? Name { get; set; }
+
+        /// <summary>
+        /// The Google Cloud workload identity pool ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("poolId")]
+        public Input<string>? PoolId { get; set; }
+
+        /// <summary>
+        /// The Google Cloud project ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("projectId")]
+        public Input<string>? ProjectId { get; set; }
+
+        /// <summary>
+        /// The Google Cloud project number. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("projectNumber")]
+        public Input<string>? ProjectNumber { get; set; }
+
+        /// <summary>
+        /// The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `AuthType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        /// </summary>
+        [Input("region")]
+        public Input<string>? Region { get; set; }
 
         /// <summary>
         /// An opaque identifier for the secret material backing this provider connection. Not the secret itself.
@@ -255,10 +442,22 @@ namespace Pulumi.Fastly
         public Input<string>? SecretId { get; set; }
 
         /// <summary>
+        /// The email of the Google Cloud service account to impersonate. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("serviceAccountEmail")]
+        public Input<string>? ServiceAccountEmail { get; set; }
+
+        /// <summary>
         /// Timestamp (UTC) of when the provider connection was last updated.
         /// </summary>
         [Input("updatedAt")]
         public Input<string>? UpdatedAt { get; set; }
+
+        /// <summary>
+        /// The Google Cloud workload identity provider ID. Required when `AuthType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        /// </summary>
+        [Input("workloadProviderId")]
+        public Input<string>? WorkloadProviderId { get; set; }
 
         public AiRuntimeControlProviderConnectionState()
         {

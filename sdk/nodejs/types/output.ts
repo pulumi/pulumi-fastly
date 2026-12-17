@@ -5,6 +5,13 @@ import * as pulumi from "@pulumi/pulumi";
 import * as inputs from "../types/input";
 import * as outputs from "../types/output";
 
+export interface AiRuntimeControlVirtualKeyFailoverPolicyTarget {
+    /**
+     * The ID of the provider connection.
+     */
+    providerConnectionId: string;
+}
+
 export interface AlertDimensions {
     /**
      * Names of a subset of domains that the alert monitors, or empty array `[]` to monitor all domains.
@@ -134,7 +141,11 @@ export interface DnsZoneXfrConfigInboundPrimary {
 
 export interface GetAiRuntimeControlProviderConnectionsProviderConnection {
     /**
-     * The base URL of the provider's API.
+     * How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+     */
+    authType: string;
+    /**
+     * The base URL of the provider's API. Only set for `api-key` connections.
      */
     baseUrl: string;
     /**
@@ -153,6 +164,10 @@ export interface GetAiRuntimeControlProviderConnectionsProviderConnection {
      * The display name of the provider connection.
      */
     name: string;
+    /**
+     * The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+     */
+    region: string;
     /**
      * An opaque identifier for the secret material backing this provider connection. Not the secret itself.
      */
@@ -238,6 +253,30 @@ export interface GetAiRuntimeControlVirtualKeysVirtualKey {
      * The AI model provider name.
      */
     provider: string;
+    /**
+     * The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+     */
+    rpmLimit: number;
+    /**
+     * The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+     */
+    securityAction: string;
+    /**
+     * Whether AI Firewall is enabled for requests made with the virtual key.
+     */
+    securityEnabled: boolean;
+    /**
+     * Whether spend tracking is enabled for the virtual key.
+     */
+    spendLimitEnabled: boolean;
+    /**
+     * Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+     */
+    spendLimitEnabledOn: string;
+    /**
+     * The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+     */
+    tpmLimit: number;
     /**
      * The type of the resource.
      */

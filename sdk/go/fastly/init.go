@@ -25,6 +25,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &AiRuntimeControlProviderConnection{}
 	case "fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey":
 		r = &AiRuntimeControlVirtualKey{}
+	case "fastly:index/aiRuntimeControlVirtualKeyFailoverPolicy:AiRuntimeControlVirtualKeyFailoverPolicy":
+		r = &AiRuntimeControlVirtualKeyFailoverPolicy{}
 	case "fastly:index/alert:Alert":
 		r = &Alert{}
 	case "fastly:index/apiSecurityOperation:ApiSecurityOperation":
@@ -176,6 +178,11 @@ func init() {
 	pulumi.RegisterResourceModule(
 		"fastly",
 		"index/aiRuntimeControlVirtualKey",
+		&module{version},
+	)
+	pulumi.RegisterResourceModule(
+		"fastly",
+		"index/aiRuntimeControlVirtualKeyFailoverPolicy",
 		&module{version},
 	)
 	pulumi.RegisterResourceModule(

@@ -129,8 +129,8 @@ def get_ai_runtime_control_virtual_keys(include_deleted: Optional[_builtins.bool
                                         opts: Optional[pulumi.InvokeOptions] = None) -> AwaitableGetAiRuntimeControlVirtualKeysResult:
     """
     Use this data source to get the list of virtual keys configured for your customer
-    account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,
-    provider, or a substring match on the key name.
+    account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a
+    substring match on the key name.
 
     > **Note:** Access tokens are never returned by this endpoint.
 
@@ -178,8 +178,8 @@ def get_ai_runtime_control_virtual_keys_output(include_deleted: pulumi.Input[Opt
                                                opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetAiRuntimeControlVirtualKeysResult]:
     """
     Use this data source to get the list of virtual keys configured for your customer
-    account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,
-    provider, or a substring match on the key name.
+    account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a
+    substring match on the key name.
 
     > **Note:** Access tokens are never returned by this endpoint.
 

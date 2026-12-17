@@ -5,6 +5,8 @@ package com.pulumi.fastly.inputs;
 
 import com.pulumi.core.Output;
 import com.pulumi.core.annotations.Import;
+import java.lang.Boolean;
+import java.lang.Integer;
 import java.lang.String;
 import java.util.Objects;
 import java.util.Optional;
@@ -61,14 +63,14 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
     }
 
     /**
-     * The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      * 
      */
     @Import(name="expiresAt")
     private @Nullable Output<String> expiresAt;
 
     /**
-     * @return The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * @return The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      * 
      */
     public Optional<Output<String>> expiresAt() {
@@ -136,6 +138,96 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
     }
 
     /**
+     * The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    @Import(name="rpmLimit")
+    private @Nullable Output<Integer> rpmLimit;
+
+    /**
+     * @return The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    public Optional<Output<Integer>> rpmLimit() {
+        return Optional.ofNullable(this.rpmLimit);
+    }
+
+    /**
+     * The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     * 
+     */
+    @Import(name="securityAction")
+    private @Nullable Output<String> securityAction;
+
+    /**
+     * @return The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     * 
+     */
+    public Optional<Output<String>> securityAction() {
+        return Optional.ofNullable(this.securityAction);
+    }
+
+    /**
+     * Whether AI Firewall is enabled for requests made with this virtual key.
+     * 
+     */
+    @Import(name="securityEnabled")
+    private @Nullable Output<Boolean> securityEnabled;
+
+    /**
+     * @return Whether AI Firewall is enabled for requests made with this virtual key.
+     * 
+     */
+    public Optional<Output<Boolean>> securityEnabled() {
+        return Optional.ofNullable(this.securityEnabled);
+    }
+
+    /**
+     * Whether spend tracking is enabled for this virtual key. Default `false`.
+     * 
+     */
+    @Import(name="spendLimitEnabled")
+    private @Nullable Output<Boolean> spendLimitEnabled;
+
+    /**
+     * @return Whether spend tracking is enabled for this virtual key. Default `false`.
+     * 
+     */
+    public Optional<Output<Boolean>> spendLimitEnabled() {
+        return Optional.ofNullable(this.spendLimitEnabled);
+    }
+
+    /**
+     * Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     * 
+     */
+    @Import(name="spendLimitEnabledOn")
+    private @Nullable Output<String> spendLimitEnabledOn;
+
+    /**
+     * @return Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     * 
+     */
+    public Optional<Output<String>> spendLimitEnabledOn() {
+        return Optional.ofNullable(this.spendLimitEnabledOn);
+    }
+
+    /**
+     * The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    @Import(name="tpmLimit")
+    private @Nullable Output<Integer> tpmLimit;
+
+    /**
+     * @return The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     * 
+     */
+    public Optional<Output<Integer>> tpmLimit() {
+        return Optional.ofNullable(this.tpmLimit);
+    }
+
+    /**
      * The type of the resource.
      * 
      */
@@ -191,6 +283,12 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
         this.model = $.model;
         this.name = $.name;
         this.providerName = $.providerName;
+        this.rpmLimit = $.rpmLimit;
+        this.securityAction = $.securityAction;
+        this.securityEnabled = $.securityEnabled;
+        this.spendLimitEnabled = $.spendLimitEnabled;
+        this.spendLimitEnabledOn = $.spendLimitEnabledOn;
+        this.tpmLimit = $.tpmLimit;
         this.type = $.type;
         this.updatedAt = $.updatedAt;
         this.userId = $.userId;
@@ -278,7 +376,7 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
         }
 
         /**
-         * @param expiresAt The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+         * @param expiresAt The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
          * 
          * @return builder
          * 
@@ -289,7 +387,7 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
         }
 
         /**
-         * @param expiresAt The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+         * @param expiresAt The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
          * 
          * @return builder
          * 
@@ -380,6 +478,132 @@ public final class AiRuntimeControlVirtualKeyState extends com.pulumi.resources.
          */
         public Builder providerName(String providerName) {
             return providerName(Output.of(providerName));
+        }
+
+        /**
+         * @param rpmLimit The requests-per-minute rate limit for this virtual key. Omit for no limit.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder rpmLimit(@Nullable Output<Integer> rpmLimit) {
+            $.rpmLimit = rpmLimit;
+            return this;
+        }
+
+        /**
+         * @param rpmLimit The requests-per-minute rate limit for this virtual key. Omit for no limit.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder rpmLimit(Integer rpmLimit) {
+            return rpmLimit(Output.of(rpmLimit));
+        }
+
+        /**
+         * @param securityAction The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder securityAction(@Nullable Output<String> securityAction) {
+            $.securityAction = securityAction;
+            return this;
+        }
+
+        /**
+         * @param securityAction The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder securityAction(String securityAction) {
+            return securityAction(Output.of(securityAction));
+        }
+
+        /**
+         * @param securityEnabled Whether AI Firewall is enabled for requests made with this virtual key.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder securityEnabled(@Nullable Output<Boolean> securityEnabled) {
+            $.securityEnabled = securityEnabled;
+            return this;
+        }
+
+        /**
+         * @param securityEnabled Whether AI Firewall is enabled for requests made with this virtual key.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder securityEnabled(Boolean securityEnabled) {
+            return securityEnabled(Output.of(securityEnabled));
+        }
+
+        /**
+         * @param spendLimitEnabled Whether spend tracking is enabled for this virtual key. Default `false`.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder spendLimitEnabled(@Nullable Output<Boolean> spendLimitEnabled) {
+            $.spendLimitEnabled = spendLimitEnabled;
+            return this;
+        }
+
+        /**
+         * @param spendLimitEnabled Whether spend tracking is enabled for this virtual key. Default `false`.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder spendLimitEnabled(Boolean spendLimitEnabled) {
+            return spendLimitEnabled(Output.of(spendLimitEnabled));
+        }
+
+        /**
+         * @param spendLimitEnabledOn Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder spendLimitEnabledOn(@Nullable Output<String> spendLimitEnabledOn) {
+            $.spendLimitEnabledOn = spendLimitEnabledOn;
+            return this;
+        }
+
+        /**
+         * @param spendLimitEnabledOn Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder spendLimitEnabledOn(String spendLimitEnabledOn) {
+            return spendLimitEnabledOn(Output.of(spendLimitEnabledOn));
+        }
+
+        /**
+         * @param tpmLimit The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder tpmLimit(@Nullable Output<Integer> tpmLimit) {
+            $.tpmLimit = tpmLimit;
+            return this;
+        }
+
+        /**
+         * @param tpmLimit The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder tpmLimit(Integer tpmLimit) {
+            return tpmLimit(Output.of(tpmLimit));
         }
 
         /**

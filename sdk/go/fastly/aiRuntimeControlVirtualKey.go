@@ -19,6 +19,8 @@ import (
 // > **Note:** Deleting a virtual key also deletes any security configuration
 // associated with the key.
 //
+// > **Note:** Clearing `expiresAt` forces a new virtual key to be created.
+//
 // ## Example Usage
 //
 // Basic usage:
@@ -37,9 +39,40 @@ import (
 //		pulumi.Run(func(ctx *pulumi.Context) error {
 //			_, err := fastly.NewAiRuntimeControlVirtualKey(ctx, "demo", &fastly.AiRuntimeControlVirtualKeyArgs{
 //				Name:         pulumi.String("prod website chatbot"),
-//				Model:        pulumi.String("claude-sonnet-4-20250514"),
 //				ProviderName: pulumi.String("Anthropic"),
 //				ExpiresAt:    pulumi.String("2026-08-05T17:13:36Z"),
+//			})
+//			if err != nil {
+//				return err
+//			}
+//			return nil
+//		})
+//	}
+//
+// ```
+//
+// With AI Firewall and rate limits:
+//
+// ```go
+// package main
+//
+// import (
+//
+//	"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly"
+//	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+//
+// )
+//
+//	func main() {
+//		pulumi.Run(func(ctx *pulumi.Context) error {
+//			_, err := fastly.NewAiRuntimeControlVirtualKey(ctx, "demo", &fastly.AiRuntimeControlVirtualKeyArgs{
+//				Name:              pulumi.String("prod website chatbot"),
+//				ProviderName:      pulumi.String("Anthropic"),
+//				SecurityEnabled:   pulumi.Bool(true),
+//				SecurityAction:    pulumi.String("block"),
+//				RpmLimit:          pulumi.Int(60),
+//				TpmLimit:          pulumi.Int(100000),
+//				SpendLimitEnabled: pulumi.Bool(true),
 //			})
 //			if err != nil {
 //				return err
@@ -68,7 +101,7 @@ type AiRuntimeControlVirtualKey struct {
 	CreatedAt pulumi.StringOutput `pulumi:"createdAt"`
 	// The display name of the user who created the virtual key.
 	CreatedBy pulumi.StringOutput `pulumi:"createdBy"`
-	// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+	// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 	ExpiresAt pulumi.StringPtrOutput `pulumi:"expiresAt"`
 	// Timestamp (UTC) of when the virtual key was last used to make a request.
 	LastUsedAt pulumi.StringOutput `pulumi:"lastUsedAt"`
@@ -78,6 +111,18 @@ type AiRuntimeControlVirtualKey struct {
 	Name pulumi.StringOutput `pulumi:"name"`
 	// The AI model provider name, e.g. `Anthropic`.
 	ProviderName pulumi.StringOutput `pulumi:"providerName"`
+	// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+	RpmLimit pulumi.IntPtrOutput `pulumi:"rpmLimit"`
+	// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+	SecurityAction pulumi.StringOutput `pulumi:"securityAction"`
+	// Whether AI Firewall is enabled for requests made with this virtual key.
+	SecurityEnabled pulumi.BoolOutput `pulumi:"securityEnabled"`
+	// Whether spend tracking is enabled for this virtual key. Default `false`.
+	SpendLimitEnabled pulumi.BoolPtrOutput `pulumi:"spendLimitEnabled"`
+	// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+	SpendLimitEnabledOn pulumi.StringOutput `pulumi:"spendLimitEnabledOn"`
+	// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+	TpmLimit pulumi.IntPtrOutput `pulumi:"tpmLimit"`
 	// The type of the resource.
 	Type pulumi.StringOutput `pulumi:"type"`
 	// Timestamp (UTC) of when the virtual key was last updated.
@@ -93,9 +138,6 @@ func NewAiRuntimeControlVirtualKey(ctx *pulumi.Context,
 		return nil, errors.New("missing one or more required arguments")
 	}
 
-	if args.Model == nil {
-		return nil, errors.New("invalid value for required argument 'Model'")
-	}
 	if args.ProviderName == nil {
 		return nil, errors.New("invalid value for required argument 'ProviderName'")
 	}
@@ -132,7 +174,7 @@ type aiRuntimeControlVirtualKeyState struct {
 	CreatedAt *string `pulumi:"createdAt"`
 	// The display name of the user who created the virtual key.
 	CreatedBy *string `pulumi:"createdBy"`
-	// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+	// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 	ExpiresAt *string `pulumi:"expiresAt"`
 	// Timestamp (UTC) of when the virtual key was last used to make a request.
 	LastUsedAt *string `pulumi:"lastUsedAt"`
@@ -142,6 +184,18 @@ type aiRuntimeControlVirtualKeyState struct {
 	Name *string `pulumi:"name"`
 	// The AI model provider name, e.g. `Anthropic`.
 	ProviderName *string `pulumi:"providerName"`
+	// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+	RpmLimit *int `pulumi:"rpmLimit"`
+	// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+	SecurityAction *string `pulumi:"securityAction"`
+	// Whether AI Firewall is enabled for requests made with this virtual key.
+	SecurityEnabled *bool `pulumi:"securityEnabled"`
+	// Whether spend tracking is enabled for this virtual key. Default `false`.
+	SpendLimitEnabled *bool `pulumi:"spendLimitEnabled"`
+	// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+	SpendLimitEnabledOn *string `pulumi:"spendLimitEnabledOn"`
+	// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+	TpmLimit *int `pulumi:"tpmLimit"`
 	// The type of the resource.
 	Type *string `pulumi:"type"`
 	// Timestamp (UTC) of when the virtual key was last updated.
@@ -157,7 +211,7 @@ type AiRuntimeControlVirtualKeyState struct {
 	CreatedAt pulumi.StringPtrInput
 	// The display name of the user who created the virtual key.
 	CreatedBy pulumi.StringPtrInput
-	// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+	// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 	ExpiresAt pulumi.StringPtrInput
 	// Timestamp (UTC) of when the virtual key was last used to make a request.
 	LastUsedAt pulumi.StringPtrInput
@@ -167,6 +221,18 @@ type AiRuntimeControlVirtualKeyState struct {
 	Name pulumi.StringPtrInput
 	// The AI model provider name, e.g. `Anthropic`.
 	ProviderName pulumi.StringPtrInput
+	// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+	RpmLimit pulumi.IntPtrInput
+	// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+	SecurityAction pulumi.StringPtrInput
+	// Whether AI Firewall is enabled for requests made with this virtual key.
+	SecurityEnabled pulumi.BoolPtrInput
+	// Whether spend tracking is enabled for this virtual key. Default `false`.
+	SpendLimitEnabled pulumi.BoolPtrInput
+	// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+	SpendLimitEnabledOn pulumi.StringPtrInput
+	// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+	TpmLimit pulumi.IntPtrInput
 	// The type of the resource.
 	Type pulumi.StringPtrInput
 	// Timestamp (UTC) of when the virtual key was last updated.
@@ -186,26 +252,46 @@ func AiRuntimeControlVirtualKeyExists(ctx *pulumi.Context,
 }
 
 type aiRuntimeControlVirtualKeyArgs struct {
-	// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+	// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 	ExpiresAt *string `pulumi:"expiresAt"`
 	// The AI model identifier, e.g. `claude-sonnet-4-20250514`.
-	Model string `pulumi:"model"`
+	Model *string `pulumi:"model"`
 	// The display name of the virtual key.
 	Name *string `pulumi:"name"`
 	// The AI model provider name, e.g. `Anthropic`.
 	ProviderName string `pulumi:"providerName"`
+	// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+	RpmLimit *int `pulumi:"rpmLimit"`
+	// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+	SecurityAction *string `pulumi:"securityAction"`
+	// Whether AI Firewall is enabled for requests made with this virtual key.
+	SecurityEnabled *bool `pulumi:"securityEnabled"`
+	// Whether spend tracking is enabled for this virtual key. Default `false`.
+	SpendLimitEnabled *bool `pulumi:"spendLimitEnabled"`
+	// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+	TpmLimit *int `pulumi:"tpmLimit"`
 }
 
 // The set of arguments for constructing a AiRuntimeControlVirtualKey resource.
 type AiRuntimeControlVirtualKeyArgs struct {
-	// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+	// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 	ExpiresAt pulumi.StringPtrInput
 	// The AI model identifier, e.g. `claude-sonnet-4-20250514`.
-	Model pulumi.StringInput
+	Model pulumi.StringPtrInput
 	// The display name of the virtual key.
 	Name pulumi.StringPtrInput
 	// The AI model provider name, e.g. `Anthropic`.
 	ProviderName pulumi.StringInput
+	// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+	RpmLimit pulumi.IntPtrInput
+	// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+	SecurityAction pulumi.StringPtrInput
+	// Whether AI Firewall is enabled for requests made with this virtual key.
+	SecurityEnabled pulumi.BoolPtrInput
+	// Whether spend tracking is enabled for this virtual key. Default `false`.
+	SpendLimitEnabled pulumi.BoolPtrInput
+	// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+	TpmLimit pulumi.IntPtrInput
 }
 
 func (AiRuntimeControlVirtualKeyArgs) ElementType() reflect.Type {
@@ -310,7 +396,7 @@ func (o AiRuntimeControlVirtualKeyOutput) CreatedBy() pulumi.StringOutput {
 	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.StringOutput { return v.CreatedBy }).(pulumi.StringOutput)
 }
 
-// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
 func (o AiRuntimeControlVirtualKeyOutput) ExpiresAt() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.StringPtrOutput { return v.ExpiresAt }).(pulumi.StringPtrOutput)
 }
@@ -333,6 +419,36 @@ func (o AiRuntimeControlVirtualKeyOutput) Name() pulumi.StringOutput {
 // The AI model provider name, e.g. `Anthropic`.
 func (o AiRuntimeControlVirtualKeyOutput) ProviderName() pulumi.StringOutput {
 	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.StringOutput { return v.ProviderName }).(pulumi.StringOutput)
+}
+
+// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+func (o AiRuntimeControlVirtualKeyOutput) RpmLimit() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.IntPtrOutput { return v.RpmLimit }).(pulumi.IntPtrOutput)
+}
+
+// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+func (o AiRuntimeControlVirtualKeyOutput) SecurityAction() pulumi.StringOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.StringOutput { return v.SecurityAction }).(pulumi.StringOutput)
+}
+
+// Whether AI Firewall is enabled for requests made with this virtual key.
+func (o AiRuntimeControlVirtualKeyOutput) SecurityEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.BoolOutput { return v.SecurityEnabled }).(pulumi.BoolOutput)
+}
+
+// Whether spend tracking is enabled for this virtual key. Default `false`.
+func (o AiRuntimeControlVirtualKeyOutput) SpendLimitEnabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.BoolPtrOutput { return v.SpendLimitEnabled }).(pulumi.BoolPtrOutput)
+}
+
+// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+func (o AiRuntimeControlVirtualKeyOutput) SpendLimitEnabledOn() pulumi.StringOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.StringOutput { return v.SpendLimitEnabledOn }).(pulumi.StringOutput)
+}
+
+// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+func (o AiRuntimeControlVirtualKeyOutput) TpmLimit() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *AiRuntimeControlVirtualKey) pulumi.IntPtrOutput { return v.TpmLimit }).(pulumi.IntPtrOutput)
 }
 
 // The type of the resource.

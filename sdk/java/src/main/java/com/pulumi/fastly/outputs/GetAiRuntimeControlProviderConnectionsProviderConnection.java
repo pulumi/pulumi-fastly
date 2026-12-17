@@ -12,7 +12,12 @@ import java.util.Objects;
 @CustomType
 public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
     /**
-     * @return The base URL of the provider&#39;s API.
+     * @return How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+     * 
+     */
+    private String authType;
+    /**
+     * @return The base URL of the provider&#39;s API. Only set for `api-key` connections.
      * 
      */
     private String baseUrl;
@@ -37,6 +42,11 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
      */
     private String name;
     /**
+     * @return The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+     * 
+     */
+    private String region;
+    /**
      * @return An opaque identifier for the secret material backing this provider connection. Not the secret itself.
      * 
      */
@@ -49,7 +59,14 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
 
     private GetAiRuntimeControlProviderConnectionsProviderConnection() {}
     /**
-     * @return The base URL of the provider&#39;s API.
+     * @return How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+     * 
+     */
+    public String authType() {
+        return this.authType;
+    }
+    /**
+     * @return The base URL of the provider&#39;s API. Only set for `api-key` connections.
      * 
      */
     public String baseUrl() {
@@ -84,6 +101,13 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
         return this.name;
     }
     /**
+     * @return The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+     * 
+     */
+    public String region() {
+        return this.region;
+    }
+    /**
      * @return An opaque identifier for the secret material backing this provider connection. Not the secret itself.
      * 
      */
@@ -107,25 +131,37 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
     }
     @CustomType.Builder
     public static final class Builder {
+        private String authType;
         private String baseUrl;
         private String createdAt;
         private String id;
         private List<String> models;
         private String name;
+        private String region;
         private String secretId;
         private String updatedAt;
         public Builder() {}
         public Builder(GetAiRuntimeControlProviderConnectionsProviderConnection defaults) {
     	      Objects.requireNonNull(defaults);
+    	      this.authType = defaults.authType;
     	      this.baseUrl = defaults.baseUrl;
     	      this.createdAt = defaults.createdAt;
     	      this.id = defaults.id;
     	      this.models = defaults.models;
     	      this.name = defaults.name;
+    	      this.region = defaults.region;
     	      this.secretId = defaults.secretId;
     	      this.updatedAt = defaults.updatedAt;
         }
 
+        @CustomType.Setter
+        public Builder authType(String authType) {
+            if (authType == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlProviderConnectionsProviderConnection", "authType");
+            }
+            this.authType = authType;
+            return this;
+        }
         @CustomType.Setter
         public Builder baseUrl(String baseUrl) {
             if (baseUrl == null) {
@@ -170,6 +206,14 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
             return this;
         }
         @CustomType.Setter
+        public Builder region(String region) {
+            if (region == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlProviderConnectionsProviderConnection", "region");
+            }
+            this.region = region;
+            return this;
+        }
+        @CustomType.Setter
         public Builder secretId(String secretId) {
             if (secretId == null) {
               throw new MissingRequiredPropertyException("GetAiRuntimeControlProviderConnectionsProviderConnection", "secretId");
@@ -187,11 +231,13 @@ public final class GetAiRuntimeControlProviderConnectionsProviderConnection {
         }
         public GetAiRuntimeControlProviderConnectionsProviderConnection build() {
             final var _resultValue = new GetAiRuntimeControlProviderConnectionsProviderConnection();
+            _resultValue.authType = authType;
             _resultValue.baseUrl = baseUrl;
             _resultValue.createdAt = createdAt;
             _resultValue.id = id;
             _resultValue.models = models;
             _resultValue.name = name;
+            _resultValue.region = region;
             _resultValue.secretId = secretId;
             _resultValue.updatedAt = updatedAt;
             return _resultValue;

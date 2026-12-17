@@ -15,6 +15,8 @@ else:
 from . import _utilities
 
 __all__ = [
+    'AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs',
+    'AiRuntimeControlVirtualKeyFailoverPolicyTargetArgsDict',
     'AlertDimensionsArgs',
     'AlertDimensionsArgsDict',
     'AlertEvaluationStrategyArgs',
@@ -266,6 +268,34 @@ __all__ = [
     'TlsSubscriptionManagedHttpChallengeArgs',
     'TlsSubscriptionManagedHttpChallengeArgsDict',
 ]
+
+class AiRuntimeControlVirtualKeyFailoverPolicyTargetArgsDict(TypedDict):
+    provider_connection_id: pulumi.Input[_builtins.str]
+    """
+    The ID of the provider connection.
+    """
+
+@pulumi.input_type
+class AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs:
+    def __init__(__self__, *,
+                 provider_connection_id: pulumi.Input[_builtins.str]):
+        """
+        :param pulumi.Input[_builtins.str] provider_connection_id: The ID of the provider connection.
+        """
+        pulumi.set(__self__, "provider_connection_id", provider_connection_id)
+
+    @_builtins.property
+    @pulumi.getter(name="providerConnectionId")
+    def provider_connection_id(self) -> pulumi.Input[_builtins.str]:
+        """
+        The ID of the provider connection.
+        """
+        return pulumi.get(self, "provider_connection_id")
+
+    @provider_connection_id.setter
+    def provider_connection_id(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "provider_connection_id", value)
+
 
 class AlertDimensionsArgsDict(TypedDict):
     domains: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]]]

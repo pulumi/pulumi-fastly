@@ -54,6 +54,30 @@ namespace Pulumi.Fastly.Outputs
         /// </summary>
         public readonly string Provider;
         /// <summary>
+        /// The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+        /// </summary>
+        public readonly int RpmLimit;
+        /// <summary>
+        /// The action AI Firewall takes when it detects a violation. One of `Log`, `Block`, or `Replace`. Empty if it has not been set.
+        /// </summary>
+        public readonly string SecurityAction;
+        /// <summary>
+        /// Whether AI Firewall is enabled for requests made with the virtual key.
+        /// </summary>
+        public readonly bool SecurityEnabled;
+        /// <summary>
+        /// Whether spend tracking is enabled for the virtual key.
+        /// </summary>
+        public readonly bool SpendLimitEnabled;
+        /// <summary>
+        /// Timestamp (UTC) of when `SpendLimitEnabled` was last set to `True`. Empty if it has never been enabled.
+        /// </summary>
+        public readonly string SpendLimitEnabledOn;
+        /// <summary>
+        /// The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+        /// </summary>
+        public readonly int TpmLimit;
+        /// <summary>
         /// The type of the resource.
         /// </summary>
         public readonly string Type;
@@ -92,6 +116,18 @@ namespace Pulumi.Fastly.Outputs
 
             string provider,
 
+            int rpmLimit,
+
+            string securityAction,
+
+            bool securityEnabled,
+
+            bool spendLimitEnabled,
+
+            string spendLimitEnabledOn,
+
+            int tpmLimit,
+
             string type,
 
             string updatedAt,
@@ -110,6 +146,12 @@ namespace Pulumi.Fastly.Outputs
             Model = model;
             Name = name;
             Provider = provider;
+            RpmLimit = rpmLimit;
+            SecurityAction = securityAction;
+            SecurityEnabled = securityEnabled;
+            SpendLimitEnabled = spendLimitEnabled;
+            SpendLimitEnabledOn = spendLimitEnabledOn;
+            TpmLimit = tpmLimit;
             Type = type;
             UpdatedAt = updatedAt;
             UserId = userId;

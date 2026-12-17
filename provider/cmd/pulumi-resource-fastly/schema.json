@@ -71,6 +71,18 @@
         }
     },
     "types": {
+        "fastly:index/AiRuntimeControlVirtualKeyFailoverPolicyTarget:AiRuntimeControlVirtualKeyFailoverPolicyTarget": {
+            "properties": {
+                "providerConnectionId": {
+                    "type": "string",
+                    "description": "The ID of the provider connection.\n"
+                }
+            },
+            "type": "object",
+            "required": [
+                "providerConnectionId"
+            ]
+        },
         "fastly:index/AlertDimensions:AlertDimensions": {
             "properties": {
                 "domains": {
@@ -5510,9 +5522,13 @@
         },
         "fastly:index/getAiRuntimeControlProviderConnectionsProviderConnection:getAiRuntimeControlProviderConnectionsProviderConnection": {
             "properties": {
+                "authType": {
+                    "type": "string",
+                    "description": "How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.\n"
+                },
                 "baseUrl": {
                     "type": "string",
-                    "description": "The base URL of the provider's API.\n"
+                    "description": "The base URL of the provider's API. Only set for `api-key` connections.\n"
                 },
                 "createdAt": {
                     "type": "string",
@@ -5533,6 +5549,10 @@
                     "type": "string",
                     "description": "The display name of the provider connection.\n"
                 },
+                "region": {
+                    "type": "string",
+                    "description": "The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.\n"
+                },
                 "secretId": {
                     "type": "string",
                     "description": "An opaque identifier for the secret material backing this provider connection. Not the secret itself.\n"
@@ -5544,11 +5564,13 @@
             },
             "type": "object",
             "required": [
+                "authType",
                 "baseUrl",
                 "createdAt",
                 "id",
                 "models",
                 "name",
+                "region",
                 "secretId",
                 "updatedAt"
             ],
@@ -5662,6 +5684,30 @@
                     "type": "string",
                     "description": "The AI model provider name.\n"
                 },
+                "rpmLimit": {
+                    "type": "integer",
+                    "description": "The requests-per-minute rate limit for the virtual key. \u003cspan pulumi-lang-nodejs=\"`0`\" pulumi-lang-dotnet=\"`0`\" pulumi-lang-go=\"`0`\" pulumi-lang-python=\"`0`\" pulumi-lang-yaml=\"`0`\" pulumi-lang-java=\"`0`\" pulumi-lang-hcl=\"`0`\"\u003e`0`\u003c/span\u003e if there is no limit.\n"
+                },
+                "securityAction": {
+                    "type": "string",
+                    "description": "The action AI Firewall takes when it detects a violation. One of \u003cspan pulumi-lang-nodejs=\"`log`\" pulumi-lang-dotnet=\"`Log`\" pulumi-lang-go=\"`log`\" pulumi-lang-python=\"`log`\" pulumi-lang-yaml=\"`log`\" pulumi-lang-java=\"`log`\" pulumi-lang-hcl=\"`log`\"\u003e`log`\u003c/span\u003e, \u003cspan pulumi-lang-nodejs=\"`block`\" pulumi-lang-dotnet=\"`Block`\" pulumi-lang-go=\"`block`\" pulumi-lang-python=\"`block`\" pulumi-lang-yaml=\"`block`\" pulumi-lang-java=\"`block`\" pulumi-lang-hcl=\"`block`\"\u003e`block`\u003c/span\u003e, or \u003cspan pulumi-lang-nodejs=\"`replace`\" pulumi-lang-dotnet=\"`Replace`\" pulumi-lang-go=\"`replace`\" pulumi-lang-python=\"`replace`\" pulumi-lang-yaml=\"`replace`\" pulumi-lang-java=\"`replace`\" pulumi-lang-hcl=\"`replace`\"\u003e`replace`\u003c/span\u003e. Empty if it has not been set.\n"
+                },
+                "securityEnabled": {
+                    "type": "boolean",
+                    "description": "Whether AI Firewall is enabled for requests made with the virtual key.\n"
+                },
+                "spendLimitEnabled": {
+                    "type": "boolean",
+                    "description": "Whether spend tracking is enabled for the virtual key.\n"
+                },
+                "spendLimitEnabledOn": {
+                    "type": "string",
+                    "description": "Timestamp (UTC) of when \u003cspan pulumi-lang-nodejs=\"`spendLimitEnabled`\" pulumi-lang-dotnet=\"`SpendLimitEnabled`\" pulumi-lang-go=\"`spendLimitEnabled`\" pulumi-lang-python=\"`spend_limit_enabled`\" pulumi-lang-yaml=\"`spendLimitEnabled`\" pulumi-lang-java=\"`spendLimitEnabled`\" pulumi-lang-hcl=\"`spend_limit_enabled`\"\u003e`spendLimitEnabled`\u003c/span\u003e was last set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e. Empty if it has never been enabled.\n"
+                },
+                "tpmLimit": {
+                    "type": "integer",
+                    "description": "The tokens-per-minute rate limit for the virtual key. \u003cspan pulumi-lang-nodejs=\"`0`\" pulumi-lang-dotnet=\"`0`\" pulumi-lang-go=\"`0`\" pulumi-lang-python=\"`0`\" pulumi-lang-yaml=\"`0`\" pulumi-lang-java=\"`0`\" pulumi-lang-hcl=\"`0`\"\u003e`0`\u003c/span\u003e if there is no limit.\n"
+                },
                 "type": {
                     "type": "string",
                     "description": "The type of the resource.\n"
@@ -5691,6 +5737,12 @@
                 "model",
                 "name",
                 "provider",
+                "rpmLimit",
+                "securityAction",
+                "securityEnabled",
+                "spendLimitEnabled",
+                "spendLimitEnabledOn",
+                "tpmLimit",
                 "type",
                 "updatedAt",
                 "userId",
@@ -6844,20 +6896,28 @@
     },
     "resources": {
         "fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection": {
-            "description": "Provides a Fastly AI Runtime Control provider connection, which supplies the\ncredentials AI Runtime Control uses to reach an AI provider on your behalf, along\nwith the set of models the connection is allowed to use. Each customer account is\nlimited to 25 provider connections.\n\n\u003e **Note:** A provider connection cannot be deleted while it is still referenced\nby a virtual key's failover policy.\n\n\u003e **Note:** The API never returns the provider's \u003cspan pulumi-lang-nodejs=\"`apiKey`\" pulumi-lang-dotnet=\"`ApiKey`\" pulumi-lang-go=\"`apiKey`\" pulumi-lang-python=\"`api_key`\" pulumi-lang-yaml=\"`apiKey`\" pulumi-lang-java=\"`apiKey`\" pulumi-lang-hcl=\"`api_key`\"\u003e`apiKey`\u003c/span\u003e, so its value cannot\nbe reconciled against the remote state. Terraform will only update it when the\nconfigured value changes.\n\n## Example Usage\n\nBasic usage:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlProviderConnection(\"demo\", {\n    name: \"OpenAI\",\n    baseUrl: \"https://api.openai.com\",\n    apiKey: openaiApiKey,\n    models: [\n        \"gpt-4o\",\n        \"gpt-4o-mini\",\n    ],\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlProviderConnection(\"demo\",\n    name=\"OpenAI\",\n    base_url=\"https://api.openai.com\",\n    api_key=openai_api_key,\n    models=[\n        \"gpt-4o\",\n        \"gpt-4o-mini\",\n    ])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlProviderConnection(\"demo\", new()\n    {\n        Name = \"OpenAI\",\n        BaseUrl = \"https://api.openai.com\",\n        ApiKey = openaiApiKey,\n        Models = new[]\n        {\n            \"gpt-4o\",\n            \"gpt-4o-mini\",\n        },\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlProviderConnection(ctx, \"demo\", \u0026fastly.AiRuntimeControlProviderConnectionArgs{\n\t\t\tName:    pulumi.String(\"OpenAI\"),\n\t\t\tBaseUrl: pulumi.String(\"https://api.openai.com\"),\n\t\t\tApiKey:  pulumi.Any(openaiApiKey),\n\t\t\tModels: pulumi.StringArray{\n\t\t\t\tpulumi.String(\"gpt-4o\"),\n\t\t\t\tpulumi.String(\"gpt-4o-mini\"),\n\t\t\t},\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_provider_connection\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name     = \"OpenAI\"\n  base_url = \"https://api.openai.com\"\n  api_key  = openaiApiKey\n  models   = [\"gpt-4o\", \"gpt-4o-mini\"]\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnection;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnectionArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlProviderConnection(\"demo\", AiRuntimeControlProviderConnectionArgs.builder()\n            .name(\"OpenAI\")\n            .baseUrl(\"https://api.openai.com\")\n            .apiKey(openaiApiKey)\n            .models(            \n                \"gpt-4o\",\n                \"gpt-4o-mini\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlProviderConnection\n    properties:\n      name: OpenAI\n      baseUrl: https://api.openai.com\n      apiKey: ${openaiApiKey}\n      models:\n        - gpt-4o\n        - gpt-4o-mini\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n## Import\n\nFastly AI Runtime Control provider connections can be imported using their ID, e.g.\n\n```sh\n$ pulumi import fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection demo xxxxxxxxxxxxxxxxxxxx\n```\n\nNote that \u003cspan pulumi-lang-nodejs=\"`apiKey`\" pulumi-lang-dotnet=\"`ApiKey`\" pulumi-lang-go=\"`apiKey`\" pulumi-lang-python=\"`api_key`\" pulumi-lang-yaml=\"`apiKey`\" pulumi-lang-java=\"`apiKey`\" pulumi-lang-hcl=\"`api_key`\"\u003e`apiKey`\u003c/span\u003e cannot be imported, since the API does not return it.\n\n",
+            "description": "Provides a Fastly AI Runtime Control provider connection, which supplies the\ncredentials AI Runtime Control uses to reach an AI provider on your behalf, along\nwith the set of models the connection is allowed to use. Each customer account is\nlimited to 25 provider connections.\n\n\u003e **Note:** Deleting a provider connection removes it from any virtual key\nfailover policies that reference it.\n\n\u003e **Note:** The API never returns the connection's credentials (\u003cspan pulumi-lang-nodejs=\"`apiKey`\" pulumi-lang-dotnet=\"`ApiKey`\" pulumi-lang-go=\"`apiKey`\" pulumi-lang-python=\"`api_key`\" pulumi-lang-yaml=\"`apiKey`\" pulumi-lang-java=\"`apiKey`\" pulumi-lang-hcl=\"`api_key`\"\u003e`apiKey`\u003c/span\u003e, or the\nIAM fields such as \u003cspan pulumi-lang-nodejs=\"`customerRoleArn`\" pulumi-lang-dotnet=\"`CustomerRoleArn`\" pulumi-lang-go=\"`customerRoleArn`\" pulumi-lang-python=\"`customer_role_arn`\" pulumi-lang-yaml=\"`customerRoleArn`\" pulumi-lang-java=\"`customerRoleArn`\" pulumi-lang-hcl=\"`customer_role_arn`\"\u003e`customerRoleArn`\u003c/span\u003e and \u003cspan pulumi-lang-nodejs=\"`poolId`\" pulumi-lang-dotnet=\"`PoolId`\" pulumi-lang-go=\"`poolId`\" pulumi-lang-python=\"`pool_id`\" pulumi-lang-yaml=\"`poolId`\" pulumi-lang-java=\"`poolId`\" pulumi-lang-hcl=\"`pool_id`\"\u003e`poolId`\u003c/span\u003e), so their values cannot be\nreconciled against the remote state. Terraform will only update them when the\nconfigured values change.\n\n## Example Usage\n\nBasic usage, authenticating with the provider's API key:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlProviderConnection(\"demo\", {\n    name: \"OpenAI\",\n    baseUrl: \"https://api.openai.com\",\n    apiKey: openaiApiKey,\n    models: [\n        \"gpt-4o\",\n        \"gpt-4o-mini\",\n    ],\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlProviderConnection(\"demo\",\n    name=\"OpenAI\",\n    base_url=\"https://api.openai.com\",\n    api_key=openai_api_key,\n    models=[\n        \"gpt-4o\",\n        \"gpt-4o-mini\",\n    ])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlProviderConnection(\"demo\", new()\n    {\n        Name = \"OpenAI\",\n        BaseUrl = \"https://api.openai.com\",\n        ApiKey = openaiApiKey,\n        Models = new[]\n        {\n            \"gpt-4o\",\n            \"gpt-4o-mini\",\n        },\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlProviderConnection(ctx, \"demo\", \u0026fastly.AiRuntimeControlProviderConnectionArgs{\n\t\t\tName:    pulumi.String(\"OpenAI\"),\n\t\t\tBaseUrl: pulumi.String(\"https://api.openai.com\"),\n\t\t\tApiKey:  pulumi.Any(openaiApiKey),\n\t\t\tModels: pulumi.StringArray{\n\t\t\t\tpulumi.String(\"gpt-4o\"),\n\t\t\t\tpulumi.String(\"gpt-4o-mini\"),\n\t\t\t},\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_provider_connection\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name     = \"OpenAI\"\n  base_url = \"https://api.openai.com\"\n  api_key  = openaiApiKey\n  models   = [\"gpt-4o\", \"gpt-4o-mini\"]\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnection;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnectionArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlProviderConnection(\"demo\", AiRuntimeControlProviderConnectionArgs.builder()\n            .name(\"OpenAI\")\n            .baseUrl(\"https://api.openai.com\")\n            .apiKey(openaiApiKey)\n            .models(            \n                \"gpt-4o\",\n                \"gpt-4o-mini\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlProviderConnection\n    properties:\n      name: OpenAI\n      baseUrl: https://api.openai.com\n      apiKey: ${openaiApiKey}\n      models:\n        - gpt-4o\n        - gpt-4o-mini\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\nAmazon Bedrock, authenticating with an IAM role in your AWS account:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst bedrock = new fastly.AiRuntimeControlProviderConnection(\"bedrock\", {\n    name: \"bedrock\",\n    authType: \"aws-iam\",\n    region: \"us-east-1\",\n    customerRoleArn: \"arn:aws:iam::123456789012:role/FastlyBedrockAccess\",\n    models: [\"anthropic.claude-sonnet-4-20250514-v1:0\"],\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\nbedrock = fastly.AiRuntimeControlProviderConnection(\"bedrock\",\n    name=\"bedrock\",\n    auth_type=\"aws-iam\",\n    region=\"us-east-1\",\n    customer_role_arn=\"arn:aws:iam::123456789012:role/FastlyBedrockAccess\",\n    models=[\"anthropic.claude-sonnet-4-20250514-v1:0\"])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var bedrock = new Fastly.AiRuntimeControlProviderConnection(\"bedrock\", new()\n    {\n        Name = \"bedrock\",\n        AuthType = \"aws-iam\",\n        Region = \"us-east-1\",\n        CustomerRoleArn = \"arn:aws:iam::123456789012:role/FastlyBedrockAccess\",\n        Models = new[]\n        {\n            \"anthropic.claude-sonnet-4-20250514-v1:0\",\n        },\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlProviderConnection(ctx, \"bedrock\", \u0026fastly.AiRuntimeControlProviderConnectionArgs{\n\t\t\tName:            pulumi.String(\"bedrock\"),\n\t\t\tAuthType:        pulumi.String(\"aws-iam\"),\n\t\t\tRegion:          pulumi.String(\"us-east-1\"),\n\t\t\tCustomerRoleArn: pulumi.String(\"arn:aws:iam::123456789012:role/FastlyBedrockAccess\"),\n\t\t\tModels: pulumi.StringArray{\n\t\t\t\tpulumi.String(\"anthropic.claude-sonnet-4-20250514-v1:0\"),\n\t\t\t},\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_provider_connection\" \"bedrock\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name              = \"bedrock\"\n  auth_type         = \"aws-iam\"\n  region            = \"us-east-1\"\n  customer_role_arn = \"arn:aws:iam::123456789012:role/FastlyBedrockAccess\"\n  models            = [\"anthropic.claude-sonnet-4-20250514-v1:0\"]\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnection;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnectionArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var bedrock = new AiRuntimeControlProviderConnection(\"bedrock\", AiRuntimeControlProviderConnectionArgs.builder()\n            .name(\"bedrock\")\n            .authType(\"aws-iam\")\n            .region(\"us-east-1\")\n            .customerRoleArn(\"arn:aws:iam::123456789012:role/FastlyBedrockAccess\")\n            .models(\"anthropic.claude-sonnet-4-20250514-v1:0\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  bedrock:\n    type: fastly:AiRuntimeControlProviderConnection\n    properties:\n      name: bedrock\n      authType: aws-iam\n      region: us-east-1\n      customerRoleArn: arn:aws:iam::123456789012:role/FastlyBedrockAccess\n      models:\n        - anthropic.claude-sonnet-4-20250514-v1:0\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\nGoogle Vertex AI, authenticating with workload identity federation:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst vertex = new fastly.AiRuntimeControlProviderConnection(\"vertex\", {\n    name: \"vertex\",\n    authType: \"gcp-iam\",\n    region: \"us-central1\",\n    poolId: \"fastly-pool\",\n    workloadProviderId: \"fastly-provider\",\n    serviceAccountEmail: \"arc@example-project.iam.gserviceaccount.com\",\n    projectId: \"example-project\",\n    projectNumber: \"123456789012\",\n    models: [\"claude-sonnet-4@20250514\"],\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\nvertex = fastly.AiRuntimeControlProviderConnection(\"vertex\",\n    name=\"vertex\",\n    auth_type=\"gcp-iam\",\n    region=\"us-central1\",\n    pool_id=\"fastly-pool\",\n    workload_provider_id=\"fastly-provider\",\n    service_account_email=\"arc@example-project.iam.gserviceaccount.com\",\n    project_id=\"example-project\",\n    project_number=\"123456789012\",\n    models=[\"claude-sonnet-4@20250514\"])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var vertex = new Fastly.AiRuntimeControlProviderConnection(\"vertex\", new()\n    {\n        Name = \"vertex\",\n        AuthType = \"gcp-iam\",\n        Region = \"us-central1\",\n        PoolId = \"fastly-pool\",\n        WorkloadProviderId = \"fastly-provider\",\n        ServiceAccountEmail = \"arc@example-project.iam.gserviceaccount.com\",\n        ProjectId = \"example-project\",\n        ProjectNumber = \"123456789012\",\n        Models = new[]\n        {\n            \"claude-sonnet-4@20250514\",\n        },\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlProviderConnection(ctx, \"vertex\", \u0026fastly.AiRuntimeControlProviderConnectionArgs{\n\t\t\tName:                pulumi.String(\"vertex\"),\n\t\t\tAuthType:            pulumi.String(\"gcp-iam\"),\n\t\t\tRegion:              pulumi.String(\"us-central1\"),\n\t\t\tPoolId:              pulumi.String(\"fastly-pool\"),\n\t\t\tWorkloadProviderId:  pulumi.String(\"fastly-provider\"),\n\t\t\tServiceAccountEmail: pulumi.String(\"arc@example-project.iam.gserviceaccount.com\"),\n\t\t\tProjectId:           pulumi.String(\"example-project\"),\n\t\t\tProjectNumber:       pulumi.String(\"123456789012\"),\n\t\t\tModels: pulumi.StringArray{\n\t\t\t\tpulumi.String(\"claude-sonnet-4@20250514\"),\n\t\t\t},\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_provider_connection\" \"vertex\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name                  = \"vertex\"\n  auth_type             = \"gcp-iam\"\n  region                = \"us-central1\"\n  pool_id               = \"fastly-pool\"\n  workload_provider_id  = \"fastly-provider\"\n  service_account_email = \"arc@example-project.iam.gserviceaccount.com\"\n  project_id            = \"example-project\"\n  project_number        = \"123456789012\"\n  models                = [\"claude-sonnet-4@20250514\"]\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnection;\nimport com.pulumi.fastly.AiRuntimeControlProviderConnectionArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var vertex = new AiRuntimeControlProviderConnection(\"vertex\", AiRuntimeControlProviderConnectionArgs.builder()\n            .name(\"vertex\")\n            .authType(\"gcp-iam\")\n            .region(\"us-central1\")\n            .poolId(\"fastly-pool\")\n            .workloadProviderId(\"fastly-provider\")\n            .serviceAccountEmail(\"arc@example-project.iam.gserviceaccount.com\")\n            .projectId(\"example-project\")\n            .projectNumber(\"123456789012\")\n            .models(\"claude-sonnet-4@20250514\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  vertex:\n    type: fastly:AiRuntimeControlProviderConnection\n    properties:\n      name: vertex\n      authType: gcp-iam\n      region: us-central1\n      poolId: fastly-pool\n      workloadProviderId: fastly-provider\n      serviceAccountEmail: arc@example-project.iam.gserviceaccount.com\n      projectId: example-project\n      projectNumber: '123456789012'\n      models:\n        - claude-sonnet-4@20250514\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n## Import\n\nFastly AI Runtime Control provider connections can be imported using their ID, e.g.\n\n```sh\n$ pulumi import fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection demo xxxxxxxxxxxxxxxxxxxx\n```\n\nNote that credentials cannot be imported, since the API does not return them.\n\n",
             "properties": {
                 "apiKey": {
                     "type": "string",
-                    "description": "The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.\n",
+                    "description": "The provider's secret API key. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n",
                     "secret": true
+                },
+                "authType": {
+                    "type": "string",
+                    "description": "How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.\n"
                 },
                 "baseUrl": {
                     "type": "string",
-                    "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
+                    "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
                 },
                 "createdAt": {
                     "type": "string",
                     "description": "Timestamp (UTC) of when the provider connection was created.\n"
+                },
+                "customerRoleArn": {
+                    "type": "string",
+                    "description": "The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                 },
                 "models": {
                     "type": "array",
@@ -6868,20 +6928,42 @@
                 },
                 "name": {
                     "type": "string",
-                    "description": "The display name of the provider connection. Changing this forces a new provider connection to be created.\n"
+                    "description": "The display name of the provider connection. Must be \u003cspan pulumi-lang-nodejs=\"`bedrock`\" pulumi-lang-dotnet=\"`Bedrock`\" pulumi-lang-go=\"`bedrock`\" pulumi-lang-python=\"`bedrock`\" pulumi-lang-yaml=\"`bedrock`\" pulumi-lang-java=\"`bedrock`\" pulumi-lang-hcl=\"`bedrock`\"\u003e`bedrock`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and \u003cspan pulumi-lang-nodejs=\"`vertex`\" pulumi-lang-dotnet=\"`Vertex`\" pulumi-lang-go=\"`vertex`\" pulumi-lang-python=\"`vertex`\" pulumi-lang-yaml=\"`vertex`\" pulumi-lang-java=\"`vertex`\" pulumi-lang-hcl=\"`vertex`\"\u003e`vertex`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`. Changing this forces a new provider connection to be created.\n"
+                },
+                "poolId": {
+                    "type": "string",
+                    "description": "The Google Cloud workload identity pool ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "projectId": {
+                    "type": "string",
+                    "description": "The Google Cloud project ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "projectNumber": {
+                    "type": "string",
+                    "description": "The Google Cloud project number. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "region": {
+                    "type": "string",
+                    "description": "The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam` or `gcp-iam`, and not allowed otherwise.\n"
                 },
                 "secretId": {
                     "type": "string",
                     "description": "An opaque identifier for the secret material backing this provider connection. Not the secret itself.\n"
                 },
+                "serviceAccountEmail": {
+                    "type": "string",
+                    "description": "The email of the Google Cloud service account to impersonate. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
                 "updatedAt": {
                     "type": "string",
                     "description": "Timestamp (UTC) of when the provider connection was last updated.\n"
+                },
+                "workloadProviderId": {
+                    "type": "string",
+                    "description": "The Google Cloud workload identity provider ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                 }
             },
             "required": [
-                "apiKey",
-                "baseUrl",
                 "createdAt",
                 "models",
                 "name",
@@ -6891,12 +6973,21 @@
             "inputProperties": {
                 "apiKey": {
                     "type": "string",
-                    "description": "The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.\n",
+                    "description": "The provider's secret API key. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n",
                     "secret": true
+                },
+                "authType": {
+                    "type": "string",
+                    "description": "How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.\n",
+                    "willReplaceOnChanges": true
                 },
                 "baseUrl": {
                     "type": "string",
-                    "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
+                    "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
+                },
+                "customerRoleArn": {
+                    "type": "string",
+                    "description": "The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                 },
                 "models": {
                     "type": "array",
@@ -6907,13 +6998,35 @@
                 },
                 "name": {
                     "type": "string",
-                    "description": "The display name of the provider connection. Changing this forces a new provider connection to be created.\n",
+                    "description": "The display name of the provider connection. Must be \u003cspan pulumi-lang-nodejs=\"`bedrock`\" pulumi-lang-dotnet=\"`Bedrock`\" pulumi-lang-go=\"`bedrock`\" pulumi-lang-python=\"`bedrock`\" pulumi-lang-yaml=\"`bedrock`\" pulumi-lang-java=\"`bedrock`\" pulumi-lang-hcl=\"`bedrock`\"\u003e`bedrock`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and \u003cspan pulumi-lang-nodejs=\"`vertex`\" pulumi-lang-dotnet=\"`Vertex`\" pulumi-lang-go=\"`vertex`\" pulumi-lang-python=\"`vertex`\" pulumi-lang-yaml=\"`vertex`\" pulumi-lang-java=\"`vertex`\" pulumi-lang-hcl=\"`vertex`\"\u003e`vertex`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`. Changing this forces a new provider connection to be created.\n",
                     "willReplaceOnChanges": true
+                },
+                "poolId": {
+                    "type": "string",
+                    "description": "The Google Cloud workload identity pool ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "projectId": {
+                    "type": "string",
+                    "description": "The Google Cloud project ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "projectNumber": {
+                    "type": "string",
+                    "description": "The Google Cloud project number. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "region": {
+                    "type": "string",
+                    "description": "The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam` or `gcp-iam`, and not allowed otherwise.\n"
+                },
+                "serviceAccountEmail": {
+                    "type": "string",
+                    "description": "The email of the Google Cloud service account to impersonate. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                },
+                "workloadProviderId": {
+                    "type": "string",
+                    "description": "The Google Cloud workload identity provider ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                 }
             },
             "requiredInputs": [
-                "apiKey",
-                "baseUrl",
                 "models"
             ],
             "stateInputs": {
@@ -6921,16 +7034,25 @@
                 "properties": {
                     "apiKey": {
                         "type": "string",
-                        "description": "The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.\n",
+                        "description": "The provider's secret API key. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n",
                         "secret": true
+                    },
+                    "authType": {
+                        "type": "string",
+                        "description": "How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.\n",
+                        "willReplaceOnChanges": true
                     },
                     "baseUrl": {
                         "type": "string",
-                        "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
+                        "description": "The base URL of the provider's API, e.g. `https://api.openai.com`. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.\n"
                     },
                     "createdAt": {
                         "type": "string",
                         "description": "Timestamp (UTC) of when the provider connection was created.\n"
+                    },
+                    "customerRoleArn": {
+                        "type": "string",
+                        "description": "The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                     },
                     "models": {
                         "type": "array",
@@ -6941,23 +7063,47 @@
                     },
                     "name": {
                         "type": "string",
-                        "description": "The display name of the provider connection. Changing this forces a new provider connection to be created.\n",
+                        "description": "The display name of the provider connection. Must be \u003cspan pulumi-lang-nodejs=\"`bedrock`\" pulumi-lang-dotnet=\"`Bedrock`\" pulumi-lang-go=\"`bedrock`\" pulumi-lang-python=\"`bedrock`\" pulumi-lang-yaml=\"`bedrock`\" pulumi-lang-java=\"`bedrock`\" pulumi-lang-hcl=\"`bedrock`\"\u003e`bedrock`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam`, and \u003cspan pulumi-lang-nodejs=\"`vertex`\" pulumi-lang-dotnet=\"`Vertex`\" pulumi-lang-go=\"`vertex`\" pulumi-lang-python=\"`vertex`\" pulumi-lang-yaml=\"`vertex`\" pulumi-lang-java=\"`vertex`\" pulumi-lang-hcl=\"`vertex`\"\u003e`vertex`\u003c/span\u003e when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`. Changing this forces a new provider connection to be created.\n",
                         "willReplaceOnChanges": true
+                    },
+                    "poolId": {
+                        "type": "string",
+                        "description": "The Google Cloud workload identity pool ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                    },
+                    "projectId": {
+                        "type": "string",
+                        "description": "The Google Cloud project ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                    },
+                    "projectNumber": {
+                        "type": "string",
+                        "description": "The Google Cloud project number. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                    },
+                    "region": {
+                        "type": "string",
+                        "description": "The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `aws-iam` or `gcp-iam`, and not allowed otherwise.\n"
                     },
                     "secretId": {
                         "type": "string",
                         "description": "An opaque identifier for the secret material backing this provider connection. Not the secret itself.\n"
                     },
+                    "serviceAccountEmail": {
+                        "type": "string",
+                        "description": "The email of the Google Cloud service account to impersonate. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.\n"
+                    },
                     "updatedAt": {
                         "type": "string",
                         "description": "Timestamp (UTC) of when the provider connection was last updated.\n"
+                    },
+                    "workloadProviderId": {
+                        "type": "string",
+                        "description": "The Google Cloud workload identity provider ID. Required when \u003cspan pulumi-lang-nodejs=\"`authType`\" pulumi-lang-dotnet=\"`AuthType`\" pulumi-lang-go=\"`authType`\" pulumi-lang-python=\"`auth_type`\" pulumi-lang-yaml=\"`authType`\" pulumi-lang-java=\"`authType`\" pulumi-lang-hcl=\"`auth_type`\"\u003e`authType`\u003c/span\u003e is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.\n"
                     }
                 },
                 "type": "object"
             }
         },
         "fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey": {
-            "description": "Provides a Fastly AI Runtime Control virtual key, used to authenticate\nrequests made through the AI Runtime Control gateway and to attribute usage and\nsession logs back to a named key.\n\n\u003e **Note:** Deleting a virtual key also deletes any security configuration\nassociated with the key.\n\n## Example Usage\n\nBasic usage:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlVirtualKey(\"demo\", {\n    name: \"prod website chatbot\",\n    model: \"claude-sonnet-4-20250514\",\n    providerName: \"Anthropic\",\n    expiresAt: \"2026-08-05T17:13:36Z\",\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlVirtualKey(\"demo\",\n    name=\"prod website chatbot\",\n    model=\"claude-sonnet-4-20250514\",\n    provider_name=\"Anthropic\",\n    expires_at=\"2026-08-05T17:13:36Z\")\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlVirtualKey(\"demo\", new()\n    {\n        Name = \"prod website chatbot\",\n        Model = \"claude-sonnet-4-20250514\",\n        ProviderName = \"Anthropic\",\n        ExpiresAt = \"2026-08-05T17:13:36Z\",\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlVirtualKey(ctx, \"demo\", \u0026fastly.AiRuntimeControlVirtualKeyArgs{\n\t\t\tName:         pulumi.String(\"prod website chatbot\"),\n\t\t\tModel:        pulumi.String(\"claude-sonnet-4-20250514\"),\n\t\t\tProviderName: pulumi.String(\"Anthropic\"),\n\t\t\tExpiresAt:    pulumi.String(\"2026-08-05T17:13:36Z\"),\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_virtual_key\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name          = \"prod website chatbot\"\n  model         = \"claude-sonnet-4-20250514\"\n  provider_name = \"Anthropic\"\n  expires_at    = \"2026-08-05T17:13:36Z\"\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKey;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKeyArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlVirtualKey(\"demo\", AiRuntimeControlVirtualKeyArgs.builder()\n            .name(\"prod website chatbot\")\n            .model(\"claude-sonnet-4-20250514\")\n            .providerName(\"Anthropic\")\n            .expiresAt(\"2026-08-05T17:13:36Z\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlVirtualKey\n    properties:\n      name: prod website chatbot\n      model: claude-sonnet-4-20250514\n      providerName: Anthropic\n      expiresAt: 2026-08-05T17:13:36Z\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n## Import\n\nFastly AI Runtime Control virtual keys can be imported using their key ID, e.g.\n\n```sh\n$ pulumi import fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey demo xxxxxxxxxxxxxxxxxxxx\n```\n\n\u003e **Note:** Since \u003cspan pulumi-lang-nodejs=\"`accessToken`\" pulumi-lang-dotnet=\"`AccessToken`\" pulumi-lang-go=\"`accessToken`\" pulumi-lang-python=\"`access_token`\" pulumi-lang-yaml=\"`accessToken`\" pulumi-lang-java=\"`accessToken`\" pulumi-lang-hcl=\"`access_token`\"\u003e`accessToken`\u003c/span\u003e is only returned by the API at creation time, it will be empty after importing an existing virtual key.\n\n",
+            "description": "Provides a Fastly AI Runtime Control virtual key, used to authenticate\nrequests made through the AI Runtime Control gateway and to attribute usage and\nsession logs back to a named key.\n\n\u003e **Note:** Deleting a virtual key also deletes any security configuration\nassociated with the key.\n\n\u003e **Note:** Clearing \u003cspan pulumi-lang-nodejs=\"`expiresAt`\" pulumi-lang-dotnet=\"`ExpiresAt`\" pulumi-lang-go=\"`expiresAt`\" pulumi-lang-python=\"`expires_at`\" pulumi-lang-yaml=\"`expiresAt`\" pulumi-lang-java=\"`expiresAt`\" pulumi-lang-hcl=\"`expires_at`\"\u003e`expiresAt`\u003c/span\u003e forces a new virtual key to be created.\n\n## Example Usage\n\nBasic usage:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlVirtualKey(\"demo\", {\n    name: \"prod website chatbot\",\n    providerName: \"Anthropic\",\n    expiresAt: \"2026-08-05T17:13:36Z\",\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlVirtualKey(\"demo\",\n    name=\"prod website chatbot\",\n    provider_name=\"Anthropic\",\n    expires_at=\"2026-08-05T17:13:36Z\")\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlVirtualKey(\"demo\", new()\n    {\n        Name = \"prod website chatbot\",\n        ProviderName = \"Anthropic\",\n        ExpiresAt = \"2026-08-05T17:13:36Z\",\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlVirtualKey(ctx, \"demo\", \u0026fastly.AiRuntimeControlVirtualKeyArgs{\n\t\t\tName:         pulumi.String(\"prod website chatbot\"),\n\t\t\tProviderName: pulumi.String(\"Anthropic\"),\n\t\t\tExpiresAt:    pulumi.String(\"2026-08-05T17:13:36Z\"),\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_virtual_key\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name          = \"prod website chatbot\"\n  provider_name = \"Anthropic\"\n  expires_at    = \"2026-08-05T17:13:36Z\"\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKey;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKeyArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlVirtualKey(\"demo\", AiRuntimeControlVirtualKeyArgs.builder()\n            .name(\"prod website chatbot\")\n            .providerName(\"Anthropic\")\n            .expiresAt(\"2026-08-05T17:13:36Z\")\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlVirtualKey\n    properties:\n      name: prod website chatbot\n      providerName: Anthropic\n      expiresAt: 2026-08-05T17:13:36Z\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\nWith AI Firewall and rate limits:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlVirtualKey(\"demo\", {\n    name: \"prod website chatbot\",\n    providerName: \"Anthropic\",\n    securityEnabled: true,\n    securityAction: \"block\",\n    rpmLimit: 60,\n    tpmLimit: 100000,\n    spendLimitEnabled: true,\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlVirtualKey(\"demo\",\n    name=\"prod website chatbot\",\n    provider_name=\"Anthropic\",\n    security_enabled=True,\n    security_action=\"block\",\n    rpm_limit=60,\n    tpm_limit=100000,\n    spend_limit_enabled=True)\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlVirtualKey(\"demo\", new()\n    {\n        Name = \"prod website chatbot\",\n        ProviderName = \"Anthropic\",\n        SecurityEnabled = true,\n        SecurityAction = \"block\",\n        RpmLimit = 60,\n        TpmLimit = 100000,\n        SpendLimitEnabled = true,\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlVirtualKey(ctx, \"demo\", \u0026fastly.AiRuntimeControlVirtualKeyArgs{\n\t\t\tName:              pulumi.String(\"prod website chatbot\"),\n\t\t\tProviderName:      pulumi.String(\"Anthropic\"),\n\t\t\tSecurityEnabled:   pulumi.Bool(true),\n\t\t\tSecurityAction:    pulumi.String(\"block\"),\n\t\t\tRpmLimit:          pulumi.Int(60),\n\t\t\tTpmLimit:          pulumi.Int(100000),\n\t\t\tSpendLimitEnabled: pulumi.Bool(true),\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_virtual_key\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  name                = \"prod website chatbot\"\n  provider_name       = \"Anthropic\"\n  security_enabled    = true\n  security_action     = \"block\"\n  rpm_limit           = 60\n  tpm_limit           = 100000\n  spend_limit_enabled = true\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKey;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKeyArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlVirtualKey(\"demo\", AiRuntimeControlVirtualKeyArgs.builder()\n            .name(\"prod website chatbot\")\n            .providerName(\"Anthropic\")\n            .securityEnabled(true)\n            .securityAction(\"block\")\n            .rpmLimit(60)\n            .tpmLimit(100000)\n            .spendLimitEnabled(true)\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlVirtualKey\n    properties:\n      name: prod website chatbot\n      providerName: Anthropic\n      securityEnabled: true\n      securityAction: block\n      rpmLimit: 60\n      tpmLimit: 100000\n      spendLimitEnabled: true\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n## Import\n\nFastly AI Runtime Control virtual keys can be imported using their key ID, e.g.\n\n```sh\n$ pulumi import fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey demo xxxxxxxxxxxxxxxxxxxx\n```\n\n\u003e **Note:** Since \u003cspan pulumi-lang-nodejs=\"`accessToken`\" pulumi-lang-dotnet=\"`AccessToken`\" pulumi-lang-go=\"`accessToken`\" pulumi-lang-python=\"`access_token`\" pulumi-lang-yaml=\"`accessToken`\" pulumi-lang-java=\"`accessToken`\" pulumi-lang-hcl=\"`access_token`\"\u003e`accessToken`\u003c/span\u003e is only returned by the API at creation time, it will be empty after importing an existing virtual key.\n\n",
             "properties": {
                 "accessToken": {
                     "type": "string",
@@ -6974,7 +7120,7 @@
                 },
                 "expiresAt": {
                     "type": "string",
-                    "description": "The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.\n"
+                    "description": "The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.\n"
                 },
                 "lastUsedAt": {
                     "type": "string",
@@ -6991,6 +7137,30 @@
                 "providerName": {
                     "type": "string",
                     "description": "The AI model provider name, e.g. `Anthropic`.\n"
+                },
+                "rpmLimit": {
+                    "type": "integer",
+                    "description": "The requests-per-minute rate limit for this virtual key. Omit for no limit.\n"
+                },
+                "securityAction": {
+                    "type": "string",
+                    "description": "The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of \u003cspan pulumi-lang-nodejs=\"`log`\" pulumi-lang-dotnet=\"`Log`\" pulumi-lang-go=\"`log`\" pulumi-lang-python=\"`log`\" pulumi-lang-yaml=\"`log`\" pulumi-lang-java=\"`log`\" pulumi-lang-hcl=\"`log`\"\u003e`log`\u003c/span\u003e, \u003cspan pulumi-lang-nodejs=\"`block`\" pulumi-lang-dotnet=\"`Block`\" pulumi-lang-go=\"`block`\" pulumi-lang-python=\"`block`\" pulumi-lang-yaml=\"`block`\" pulumi-lang-java=\"`block`\" pulumi-lang-hcl=\"`block`\"\u003e`block`\u003c/span\u003e, or \u003cspan pulumi-lang-nodejs=\"`replace`\" pulumi-lang-dotnet=\"`Replace`\" pulumi-lang-go=\"`replace`\" pulumi-lang-python=\"`replace`\" pulumi-lang-yaml=\"`replace`\" pulumi-lang-java=\"`replace`\" pulumi-lang-hcl=\"`replace`\"\u003e`replace`\u003c/span\u003e.\n"
+                },
+                "securityEnabled": {
+                    "type": "boolean",
+                    "description": "Whether AI Firewall is enabled for requests made with this virtual key.\n"
+                },
+                "spendLimitEnabled": {
+                    "type": "boolean",
+                    "description": "Whether spend tracking is enabled for this virtual key. Default \u003cspan pulumi-lang-nodejs=\"`false`\" pulumi-lang-dotnet=\"`False`\" pulumi-lang-go=\"`false`\" pulumi-lang-python=\"`false`\" pulumi-lang-yaml=\"`false`\" pulumi-lang-java=\"`false`\" pulumi-lang-hcl=\"`false`\"\u003e`false`\u003c/span\u003e.\n"
+                },
+                "spendLimitEnabledOn": {
+                    "type": "string",
+                    "description": "Timestamp (UTC) of when \u003cspan pulumi-lang-nodejs=\"`spendLimitEnabled`\" pulumi-lang-dotnet=\"`SpendLimitEnabled`\" pulumi-lang-go=\"`spendLimitEnabled`\" pulumi-lang-python=\"`spend_limit_enabled`\" pulumi-lang-yaml=\"`spendLimitEnabled`\" pulumi-lang-java=\"`spendLimitEnabled`\" pulumi-lang-hcl=\"`spend_limit_enabled`\"\u003e`spendLimitEnabled`\u003c/span\u003e was last set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e. Not cleared when the spend limit is later disabled.\n"
+                },
+                "tpmLimit": {
+                    "type": "integer",
+                    "description": "The tokens-per-minute rate limit for this virtual key. Omit for no limit.\n"
                 },
                 "type": {
                     "type": "string",
@@ -7013,6 +7183,9 @@
                 "model",
                 "name",
                 "providerName",
+                "securityAction",
+                "securityEnabled",
+                "spendLimitEnabledOn",
                 "type",
                 "updatedAt",
                 "userId"
@@ -7020,7 +7193,7 @@
             "inputProperties": {
                 "expiresAt": {
                     "type": "string",
-                    "description": "The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.\n"
+                    "description": "The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.\n"
                 },
                 "model": {
                     "type": "string",
@@ -7033,10 +7206,29 @@
                 "providerName": {
                     "type": "string",
                     "description": "The AI model provider name, e.g. `Anthropic`.\n"
+                },
+                "rpmLimit": {
+                    "type": "integer",
+                    "description": "The requests-per-minute rate limit for this virtual key. Omit for no limit.\n"
+                },
+                "securityAction": {
+                    "type": "string",
+                    "description": "The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of \u003cspan pulumi-lang-nodejs=\"`log`\" pulumi-lang-dotnet=\"`Log`\" pulumi-lang-go=\"`log`\" pulumi-lang-python=\"`log`\" pulumi-lang-yaml=\"`log`\" pulumi-lang-java=\"`log`\" pulumi-lang-hcl=\"`log`\"\u003e`log`\u003c/span\u003e, \u003cspan pulumi-lang-nodejs=\"`block`\" pulumi-lang-dotnet=\"`Block`\" pulumi-lang-go=\"`block`\" pulumi-lang-python=\"`block`\" pulumi-lang-yaml=\"`block`\" pulumi-lang-java=\"`block`\" pulumi-lang-hcl=\"`block`\"\u003e`block`\u003c/span\u003e, or \u003cspan pulumi-lang-nodejs=\"`replace`\" pulumi-lang-dotnet=\"`Replace`\" pulumi-lang-go=\"`replace`\" pulumi-lang-python=\"`replace`\" pulumi-lang-yaml=\"`replace`\" pulumi-lang-java=\"`replace`\" pulumi-lang-hcl=\"`replace`\"\u003e`replace`\u003c/span\u003e.\n"
+                },
+                "securityEnabled": {
+                    "type": "boolean",
+                    "description": "Whether AI Firewall is enabled for requests made with this virtual key.\n"
+                },
+                "spendLimitEnabled": {
+                    "type": "boolean",
+                    "description": "Whether spend tracking is enabled for this virtual key. Default \u003cspan pulumi-lang-nodejs=\"`false`\" pulumi-lang-dotnet=\"`False`\" pulumi-lang-go=\"`false`\" pulumi-lang-python=\"`false`\" pulumi-lang-yaml=\"`false`\" pulumi-lang-java=\"`false`\" pulumi-lang-hcl=\"`false`\"\u003e`false`\u003c/span\u003e.\n"
+                },
+                "tpmLimit": {
+                    "type": "integer",
+                    "description": "The tokens-per-minute rate limit for this virtual key. Omit for no limit.\n"
                 }
             },
             "requiredInputs": [
-                "model",
                 "providerName"
             ],
             "stateInputs": {
@@ -7057,7 +7249,7 @@
                     },
                     "expiresAt": {
                         "type": "string",
-                        "description": "The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.\n"
+                        "description": "The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.\n"
                     },
                     "lastUsedAt": {
                         "type": "string",
@@ -7075,6 +7267,30 @@
                         "type": "string",
                         "description": "The AI model provider name, e.g. `Anthropic`.\n"
                     },
+                    "rpmLimit": {
+                        "type": "integer",
+                        "description": "The requests-per-minute rate limit for this virtual key. Omit for no limit.\n"
+                    },
+                    "securityAction": {
+                        "type": "string",
+                        "description": "The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of \u003cspan pulumi-lang-nodejs=\"`log`\" pulumi-lang-dotnet=\"`Log`\" pulumi-lang-go=\"`log`\" pulumi-lang-python=\"`log`\" pulumi-lang-yaml=\"`log`\" pulumi-lang-java=\"`log`\" pulumi-lang-hcl=\"`log`\"\u003e`log`\u003c/span\u003e, \u003cspan pulumi-lang-nodejs=\"`block`\" pulumi-lang-dotnet=\"`Block`\" pulumi-lang-go=\"`block`\" pulumi-lang-python=\"`block`\" pulumi-lang-yaml=\"`block`\" pulumi-lang-java=\"`block`\" pulumi-lang-hcl=\"`block`\"\u003e`block`\u003c/span\u003e, or \u003cspan pulumi-lang-nodejs=\"`replace`\" pulumi-lang-dotnet=\"`Replace`\" pulumi-lang-go=\"`replace`\" pulumi-lang-python=\"`replace`\" pulumi-lang-yaml=\"`replace`\" pulumi-lang-java=\"`replace`\" pulumi-lang-hcl=\"`replace`\"\u003e`replace`\u003c/span\u003e.\n"
+                    },
+                    "securityEnabled": {
+                        "type": "boolean",
+                        "description": "Whether AI Firewall is enabled for requests made with this virtual key.\n"
+                    },
+                    "spendLimitEnabled": {
+                        "type": "boolean",
+                        "description": "Whether spend tracking is enabled for this virtual key. Default \u003cspan pulumi-lang-nodejs=\"`false`\" pulumi-lang-dotnet=\"`False`\" pulumi-lang-go=\"`false`\" pulumi-lang-python=\"`false`\" pulumi-lang-yaml=\"`false`\" pulumi-lang-java=\"`false`\" pulumi-lang-hcl=\"`false`\"\u003e`false`\u003c/span\u003e.\n"
+                    },
+                    "spendLimitEnabledOn": {
+                        "type": "string",
+                        "description": "Timestamp (UTC) of when \u003cspan pulumi-lang-nodejs=\"`spendLimitEnabled`\" pulumi-lang-dotnet=\"`SpendLimitEnabled`\" pulumi-lang-go=\"`spendLimitEnabled`\" pulumi-lang-python=\"`spend_limit_enabled`\" pulumi-lang-yaml=\"`spendLimitEnabled`\" pulumi-lang-java=\"`spendLimitEnabled`\" pulumi-lang-hcl=\"`spend_limit_enabled`\"\u003e`spendLimitEnabled`\u003c/span\u003e was last set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e. Not cleared when the spend limit is later disabled.\n"
+                    },
+                    "tpmLimit": {
+                        "type": "integer",
+                        "description": "The tokens-per-minute rate limit for this virtual key. Omit for no limit.\n"
+                    },
                     "type": {
                         "type": "string",
                         "description": "The type of the resource.\n"
@@ -7086,6 +7302,98 @@
                     "userId": {
                         "type": "string",
                         "description": "The ID of the user who created the virtual key.\n"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "fastly:index/aiRuntimeControlVirtualKeyFailoverPolicy:AiRuntimeControlVirtualKeyFailoverPolicy": {
+            "description": "Provides the failover policy for a Fastly AI Runtime Control virtual key: an\nordered list of provider connections, and the conditions that cause a request to\nfail over to the next one.\n\n\u003e **Note:** Destroying this resource resets the failover policy to its defaults.\n\n## Example Usage\n\nBasic usage:\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst demo = new fastly.AiRuntimeControlVirtualKeyFailoverPolicy(\"demo\", {\n    keyId: demoFastlyAiRuntimeControlVirtualKey.id,\n    targets: [\n        {\n            providerConnectionId: primary.id,\n        },\n        {\n            providerConnectionId: fallback.id,\n        },\n    ],\n    rateLimit429Enabled: false,\n    serverError5xxEnabled: false,\n});\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\ndemo = fastly.AiRuntimeControlVirtualKeyFailoverPolicy(\"demo\",\n    key_id=demo_fastly_ai_runtime_control_virtual_key[\"id\"],\n    targets=[\n        {\n            \"provider_connection_id\": primary[\"id\"],\n        },\n        {\n            \"provider_connection_id\": fallback[\"id\"],\n        },\n    ],\n    rate_limit429_enabled=False,\n    server_error5xx_enabled=False)\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var demo = new Fastly.AiRuntimeControlVirtualKeyFailoverPolicy(\"demo\", new()\n    {\n        KeyId = demoFastlyAiRuntimeControlVirtualKey.Id,\n        Targets = new[]\n        {\n            new Fastly.Inputs.AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs\n            {\n                ProviderConnectionId = primary.Id,\n            },\n            new Fastly.Inputs.AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs\n            {\n                ProviderConnectionId = fallback.Id,\n            },\n        },\n        RateLimit429Enabled = false,\n        ServerError5xxEnabled = false,\n    });\n\n});\n```\n```go\npackage main\n\nimport (\n\t\"github.com/pulumi/pulumi-fastly/sdk/v13/go/fastly\"\n\t\"github.com/pulumi/pulumi/sdk/v3/go/pulumi\"\n)\n\nfunc main() {\n\tpulumi.Run(func(ctx *pulumi.Context) error {\n\t\t_, err := fastly.NewAiRuntimeControlVirtualKeyFailoverPolicy(ctx, \"demo\", \u0026fastly.AiRuntimeControlVirtualKeyFailoverPolicyArgs{\n\t\t\tKeyId: pulumi.Any(demoFastlyAiRuntimeControlVirtualKey.Id),\n\t\t\tTargets: fastly.AiRuntimeControlVirtualKeyFailoverPolicyTargetArray{\n\t\t\t\t\u0026fastly.AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs{\n\t\t\t\t\tProviderConnectionId: pulumi.Any(primary.Id),\n\t\t\t\t},\n\t\t\t\t\u0026fastly.AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs{\n\t\t\t\t\tProviderConnectionId: pulumi.Any(fallback.Id),\n\t\t\t\t},\n\t\t\t},\n\t\t\tRateLimit429Enabled:   pulumi.Bool(false),\n\t\t\tServerError5xxEnabled: pulumi.Bool(false),\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\treturn nil\n\t})\n}\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\nresource \"fastly_ai_runtime_control_virtual_key_failover_policy\" \"demo\" {\n  lifecycle {\n    create_before_destroy = true\n  }\n  key_id = demoFastlyAiRuntimeControlVirtualKey.id\n  target {\n    provider_connection_id = primary.id\n  }\n  target {\n    provider_connection_id = fallback.id\n  }\n  rate_limit_429_enabled   = false\n  server_error_5xx_enabled = false\n}\n```\n```java\npackage generated_program;\n\nimport com.pulumi.Context;\nimport com.pulumi.Pulumi;\nimport com.pulumi.core.Output;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKeyFailoverPolicy;\nimport com.pulumi.fastly.AiRuntimeControlVirtualKeyFailoverPolicyArgs;\nimport com.pulumi.fastly.inputs.AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Map;\nimport java.io.File;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\n\npublic class App {\n    public static void main(String[] args) {\n        Pulumi.run(App::stack);\n    }\n\n    public static void stack(Context ctx) {\n        var demo = new AiRuntimeControlVirtualKeyFailoverPolicy(\"demo\", AiRuntimeControlVirtualKeyFailoverPolicyArgs.builder()\n            .keyId(demoFastlyAiRuntimeControlVirtualKey.get(\"id\"))\n            .targets(            \n                AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs.builder()\n                    .providerConnectionId(primary.get(\"id\"))\n                    .build(),\n                AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs.builder()\n                    .providerConnectionId(fallback.get(\"id\"))\n                    .build())\n            .rateLimit429Enabled(false)\n            .serverError5xxEnabled(false)\n            .build());\n\n    }\n}\n```\n```yaml\nresources:\n  demo:\n    type: fastly:AiRuntimeControlVirtualKeyFailoverPolicy\n    properties:\n      keyId: ${demoFastlyAiRuntimeControlVirtualKey.id}\n      targets:\n        - providerConnectionId: ${primary.id}\n        - providerConnectionId: ${fallback.id}\n      rateLimit429Enabled: false\n      serverError5xxEnabled: false\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n## Import\n\nFastly AI Runtime Control virtual key failover policies can be imported using the virtual key ID, e.g.\n\n```sh\n$ pulumi import fastly:index/aiRuntimeControlVirtualKeyFailoverPolicy:AiRuntimeControlVirtualKeyFailoverPolicy demo xxxxxxxxxxxxxxxxxxxx\n```\n\n",
+            "properties": {
+                "keyId": {
+                    "type": "string",
+                    "description": "The ID of the virtual key this failover policy applies to.\n"
+                },
+                "rateLimit429Enabled": {
+                    "type": "boolean",
+                    "description": "Whether \u003cspan pulumi-lang-nodejs=\"`429`\" pulumi-lang-dotnet=\"`429`\" pulumi-lang-go=\"`429`\" pulumi-lang-python=\"`429`\" pulumi-lang-yaml=\"`429`\" pulumi-lang-java=\"`429`\" pulumi-lang-hcl=\"`429`\"\u003e`429`\u003c/span\u003e rate-limit responses trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                },
+                "serverError5xxEnabled": {
+                    "type": "boolean",
+                    "description": "Whether \u003cspan pulumi-lang-nodejs=\"`5xx`\" pulumi-lang-dotnet=\"`5xx`\" pulumi-lang-go=\"`5xx`\" pulumi-lang-python=\"`5xx`\" pulumi-lang-yaml=\"`5xx`\" pulumi-lang-java=\"`5xx`\" pulumi-lang-hcl=\"`5xx`\"\u003e`5xx`\u003c/span\u003e server errors trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                },
+                "targets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/types/fastly:index/AiRuntimeControlVirtualKeyFailoverPolicyTarget:AiRuntimeControlVirtualKeyFailoverPolicyTarget"
+                    },
+                    "description": "The ordered list of provider connections requests are sent to. The first entry is the primary connection; subsequent entries are fallbacks, tried in order.\n"
+                },
+                "timeoutEnabled": {
+                    "type": "boolean",
+                    "description": "Whether timeouts trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                }
+            },
+            "required": [
+                "keyId",
+                "targets"
+            ],
+            "inputProperties": {
+                "keyId": {
+                    "type": "string",
+                    "description": "The ID of the virtual key this failover policy applies to.\n",
+                    "willReplaceOnChanges": true
+                },
+                "rateLimit429Enabled": {
+                    "type": "boolean",
+                    "description": "Whether \u003cspan pulumi-lang-nodejs=\"`429`\" pulumi-lang-dotnet=\"`429`\" pulumi-lang-go=\"`429`\" pulumi-lang-python=\"`429`\" pulumi-lang-yaml=\"`429`\" pulumi-lang-java=\"`429`\" pulumi-lang-hcl=\"`429`\"\u003e`429`\u003c/span\u003e rate-limit responses trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                },
+                "serverError5xxEnabled": {
+                    "type": "boolean",
+                    "description": "Whether \u003cspan pulumi-lang-nodejs=\"`5xx`\" pulumi-lang-dotnet=\"`5xx`\" pulumi-lang-go=\"`5xx`\" pulumi-lang-python=\"`5xx`\" pulumi-lang-yaml=\"`5xx`\" pulumi-lang-java=\"`5xx`\" pulumi-lang-hcl=\"`5xx`\"\u003e`5xx`\u003c/span\u003e server errors trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                },
+                "targets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/types/fastly:index/AiRuntimeControlVirtualKeyFailoverPolicyTarget:AiRuntimeControlVirtualKeyFailoverPolicyTarget"
+                    },
+                    "description": "The ordered list of provider connections requests are sent to. The first entry is the primary connection; subsequent entries are fallbacks, tried in order.\n"
+                },
+                "timeoutEnabled": {
+                    "type": "boolean",
+                    "description": "Whether timeouts trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                }
+            },
+            "requiredInputs": [
+                "keyId",
+                "targets"
+            ],
+            "stateInputs": {
+                "description": "Input properties used for looking up and filtering AiRuntimeControlVirtualKeyFailoverPolicy resources.\n",
+                "properties": {
+                    "keyId": {
+                        "type": "string",
+                        "description": "The ID of the virtual key this failover policy applies to.\n",
+                        "willReplaceOnChanges": true
+                    },
+                    "rateLimit429Enabled": {
+                        "type": "boolean",
+                        "description": "Whether \u003cspan pulumi-lang-nodejs=\"`429`\" pulumi-lang-dotnet=\"`429`\" pulumi-lang-go=\"`429`\" pulumi-lang-python=\"`429`\" pulumi-lang-yaml=\"`429`\" pulumi-lang-java=\"`429`\" pulumi-lang-hcl=\"`429`\"\u003e`429`\u003c/span\u003e rate-limit responses trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                    },
+                    "serverError5xxEnabled": {
+                        "type": "boolean",
+                        "description": "Whether \u003cspan pulumi-lang-nodejs=\"`5xx`\" pulumi-lang-dotnet=\"`5xx`\" pulumi-lang-go=\"`5xx`\" pulumi-lang-python=\"`5xx`\" pulumi-lang-yaml=\"`5xx`\" pulumi-lang-java=\"`5xx`\" pulumi-lang-hcl=\"`5xx`\"\u003e`5xx`\u003c/span\u003e server errors trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
+                    },
+                    "targets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/types/fastly:index/AiRuntimeControlVirtualKeyFailoverPolicyTarget:AiRuntimeControlVirtualKeyFailoverPolicyTarget"
+                        },
+                        "description": "The ordered list of provider connections requests are sent to. The first entry is the primary connection; subsequent entries are fallbacks, tried in order.\n"
+                    },
+                    "timeoutEnabled": {
+                        "type": "boolean",
+                        "description": "Whether timeouts trigger failover. Default \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\" pulumi-lang-hcl=\"`true`\"\u003e`true`\u003c/span\u003e.\n"
                     }
                 },
                 "type": "object"
@@ -13585,7 +13893,7 @@
             }
         },
         "fastly:index/getAiRuntimeControlVirtualKeys:getAiRuntimeControlVirtualKeys": {
-            "description": "Use this data source to get the list of virtual keys configured for your customer\naccount in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,\nprovider, or a substring match on the key name.\n\n\u003e **Note:** Access tokens are never returned by this endpoint.\n\n## Example Usage\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst anthropic = fastly.getAiRuntimeControlVirtualKeys({\n    providerName: \"Anthropic\",\n});\nexport const fastlyAiRuntimeControlVirtualKeysAll = anthropic.then(anthropic =\u003e anthropic.virtualKeys);\n// Substring match on the virtual key name.\nconst chatbot = fastly.getAiRuntimeControlVirtualKeys({\n    search: \"chatbot\",\n});\nexport const fastlyAiRuntimeControlChatbotKeyIds = chatbot.then(chatbot =\u003e .map(key =\u003e (key.id)));\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\nanthropic = fastly.get_ai_runtime_control_virtual_keys(provider_name=\"Anthropic\")\npulumi.export(\"fastlyAiRuntimeControlVirtualKeysAll\", anthropic.virtual_keys)\n# Substring match on the virtual key name.\nchatbot = fastly.get_ai_runtime_control_virtual_keys(search=\"chatbot\")\npulumi.export(\"fastlyAiRuntimeControlChatbotKeyIds\", [key.id for key in chatbot.virtual_keys])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var anthropic = Fastly.GetAiRuntimeControlVirtualKeys.Invoke(new()\n    {\n        ProviderName = \"Anthropic\",\n    });\n\n    // Substring match on the virtual key name.\n    var chatbot = Fastly.GetAiRuntimeControlVirtualKeys.Invoke(new()\n    {\n        Search = \"chatbot\",\n    });\n\n    return new Dictionary\u003cstring, object?\u003e\n    {\n        [\"fastlyAiRuntimeControlVirtualKeysAll\"] = anthropic.Apply(getAiRuntimeControlVirtualKeysResult =\u003e getAiRuntimeControlVirtualKeysResult.VirtualKeys),\n        [\"fastlyAiRuntimeControlChatbotKeyIds\"] = .Select(key =\u003e {\n            return key.Id;\n        }).ToList(),\n    };\n});\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\ndata \"fastly_ai_runtime_control_virtual_keys\" \"anthropic\" {\n  provider_name = \"Anthropic\"\n}\ndata \"fastly_ai_runtime_control_virtual_keys\" \"chatbot\" {\n  search = \"chatbot\"\n}\n\noutput \"fastlyAiRuntimeControlVirtualKeysAll\" {\n  value = data.fastly_ai_runtime_control_virtual_keys.anthropic.virtual_keys\n}\n# Substring match on the virtual key name.\noutput \"fastlyAiRuntimeControlChatbotKeyIds\" {\n  value = [for key in data.fastly_ai_runtime_control_virtual_keys.chatbot.virtual_keys : key.id]\n}\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n[1]: https://www.fastly.com/documentation/reference/api/ai-runtime-control/\n",
+            "description": "Use this data source to get the list of virtual keys configured for your customer\naccount in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a\nsubstring match on the key name.\n\n\u003e **Note:** Access tokens are never returned by this endpoint.\n\n## Example Usage\n\n\u003c!--Start PulumiCodeChooser --\u003e\n```typescript\nimport * as pulumi from \"@pulumi/pulumi\";\nimport * as fastly from \"@pulumi/fastly\";\n\nconst anthropic = fastly.getAiRuntimeControlVirtualKeys({\n    providerName: \"Anthropic\",\n});\nexport const fastlyAiRuntimeControlVirtualKeysAll = anthropic.then(anthropic =\u003e anthropic.virtualKeys);\n// Substring match on the virtual key name.\nconst chatbot = fastly.getAiRuntimeControlVirtualKeys({\n    search: \"chatbot\",\n});\nexport const fastlyAiRuntimeControlChatbotKeyIds = chatbot.then(chatbot =\u003e .map(key =\u003e (key.id)));\n```\n```python\nimport pulumi\nimport pulumi_fastly as fastly\n\nanthropic = fastly.get_ai_runtime_control_virtual_keys(provider_name=\"Anthropic\")\npulumi.export(\"fastlyAiRuntimeControlVirtualKeysAll\", anthropic.virtual_keys)\n# Substring match on the virtual key name.\nchatbot = fastly.get_ai_runtime_control_virtual_keys(search=\"chatbot\")\npulumi.export(\"fastlyAiRuntimeControlChatbotKeyIds\", [key.id for key in chatbot.virtual_keys])\n```\n```csharp\nusing System.Collections.Generic;\nusing System.Linq;\nusing Pulumi;\nusing Fastly = Pulumi.Fastly;\n\nreturn await Deployment.RunAsync(() =\u003e \n{\n    var anthropic = Fastly.GetAiRuntimeControlVirtualKeys.Invoke(new()\n    {\n        ProviderName = \"Anthropic\",\n    });\n\n    // Substring match on the virtual key name.\n    var chatbot = Fastly.GetAiRuntimeControlVirtualKeys.Invoke(new()\n    {\n        Search = \"chatbot\",\n    });\n\n    return new Dictionary\u003cstring, object?\u003e\n    {\n        [\"fastlyAiRuntimeControlVirtualKeysAll\"] = anthropic.Apply(getAiRuntimeControlVirtualKeysResult =\u003e getAiRuntimeControlVirtualKeysResult.VirtualKeys),\n        [\"fastlyAiRuntimeControlChatbotKeyIds\"] = .Select(key =\u003e {\n            return key.Id;\n        }).ToList(),\n    };\n});\n```\n```hcl\nterraform {\n  required_providers {\n    fastly = {\n      source = \"pulumi/fastly\"\n    }\n  }\n}\n\ndata \"fastly_ai_runtime_control_virtual_keys\" \"anthropic\" {\n  provider_name = \"Anthropic\"\n}\ndata \"fastly_ai_runtime_control_virtual_keys\" \"chatbot\" {\n  search = \"chatbot\"\n}\n\noutput \"fastlyAiRuntimeControlVirtualKeysAll\" {\n  value = data.fastly_ai_runtime_control_virtual_keys.anthropic.virtual_keys\n}\n# Substring match on the virtual key name.\noutput \"fastlyAiRuntimeControlChatbotKeyIds\" {\n  value = [for key in data.fastly_ai_runtime_control_virtual_keys.chatbot.virtual_keys : key.id]\n}\n```\n\u003c!--End PulumiCodeChooser --\u003e\n\n[1]: https://www.fastly.com/documentation/reference/api/ai-runtime-control/\n",
             "inputs": {
                 "description": "A collection of arguments for invoking getAiRuntimeControlVirtualKeys.\n",
                 "properties": {

@@ -13,6 +13,103 @@ import (
 
 var _ = internal.GetEnvOrDefault
 
+type AiRuntimeControlVirtualKeyFailoverPolicyTarget struct {
+	// The ID of the provider connection.
+	ProviderConnectionId string `pulumi:"providerConnectionId"`
+}
+
+// AiRuntimeControlVirtualKeyFailoverPolicyTargetInput is an input type that accepts AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs and AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput values.
+// You can construct a concrete instance of `AiRuntimeControlVirtualKeyFailoverPolicyTargetInput` via:
+//
+//	AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs{...}
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetInput interface {
+	pulumi.Input
+
+	ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput
+	ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutputWithContext(context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput
+}
+
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs struct {
+	// The ID of the provider connection.
+	ProviderConnectionId pulumi.StringInput `pulumi:"providerConnectionId"`
+}
+
+func (AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*AiRuntimeControlVirtualKeyFailoverPolicyTarget)(nil)).Elem()
+}
+
+func (i AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput {
+	return i.ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutputWithContext(context.Background())
+}
+
+func (i AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutputWithContext(ctx context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput)
+}
+
+// AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayInput is an input type that accepts AiRuntimeControlVirtualKeyFailoverPolicyTargetArray and AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput values.
+// You can construct a concrete instance of `AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayInput` via:
+//
+//	AiRuntimeControlVirtualKeyFailoverPolicyTargetArray{ AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs{...} }
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayInput interface {
+	pulumi.Input
+
+	ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput
+	ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutputWithContext(context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput
+}
+
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetArray []AiRuntimeControlVirtualKeyFailoverPolicyTargetInput
+
+func (AiRuntimeControlVirtualKeyFailoverPolicyTargetArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]AiRuntimeControlVirtualKeyFailoverPolicyTarget)(nil)).Elem()
+}
+
+func (i AiRuntimeControlVirtualKeyFailoverPolicyTargetArray) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput {
+	return i.ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutputWithContext(context.Background())
+}
+
+func (i AiRuntimeControlVirtualKeyFailoverPolicyTargetArray) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutputWithContext(ctx context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput)
+}
+
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput struct{ *pulumi.OutputState }
+
+func (AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*AiRuntimeControlVirtualKeyFailoverPolicyTarget)(nil)).Elem()
+}
+
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput {
+	return o
+}
+
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetOutputWithContext(ctx context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput {
+	return o
+}
+
+// The ID of the provider connection.
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput) ProviderConnectionId() pulumi.StringOutput {
+	return o.ApplyT(func(v AiRuntimeControlVirtualKeyFailoverPolicyTarget) string { return v.ProviderConnectionId }).(pulumi.StringOutput)
+}
+
+type AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput struct{ *pulumi.OutputState }
+
+func (AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]AiRuntimeControlVirtualKeyFailoverPolicyTarget)(nil)).Elem()
+}
+
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput() AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput {
+	return o
+}
+
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput) ToAiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutputWithContext(ctx context.Context) AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput {
+	return o
+}
+
+func (o AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput) Index(i pulumi.IntInput) AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) AiRuntimeControlVirtualKeyFailoverPolicyTarget {
+		return vs[0].([]AiRuntimeControlVirtualKeyFailoverPolicyTarget)[vs[1].(int)]
+	}).(AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput)
+}
+
 type AlertDimensions struct {
 	// Names of a subset of domains that the alert monitors, or empty array `[]` to monitor all domains.
 	Domains []string `pulumi:"domains"`
@@ -21155,7 +21252,9 @@ func (o TlsSubscriptionManagedHttpChallengeArrayOutput) Index(i pulumi.IntInput)
 }
 
 type GetAiRuntimeControlProviderConnectionsProviderConnection struct {
-	// The base URL of the provider's API.
+	// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+	AuthType string `pulumi:"authType"`
+	// The base URL of the provider's API. Only set for `api-key` connections.
 	BaseUrl string `pulumi:"baseUrl"`
 	// Timestamp (UTC) of when the provider connection was created.
 	CreatedAt string `pulumi:"createdAt"`
@@ -21165,6 +21264,8 @@ type GetAiRuntimeControlProviderConnectionsProviderConnection struct {
 	Models []string `pulumi:"models"`
 	// The display name of the provider connection.
 	Name string `pulumi:"name"`
+	// The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+	Region string `pulumi:"region"`
 	// An opaque identifier for the secret material backing this provider connection. Not the secret itself.
 	SecretId string `pulumi:"secretId"`
 	// Timestamp (UTC) of when the provider connection was last updated.
@@ -21183,7 +21284,9 @@ type GetAiRuntimeControlProviderConnectionsProviderConnectionInput interface {
 }
 
 type GetAiRuntimeControlProviderConnectionsProviderConnectionArgs struct {
-	// The base URL of the provider's API.
+	// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+	AuthType pulumi.StringInput `pulumi:"authType"`
+	// The base URL of the provider's API. Only set for `api-key` connections.
 	BaseUrl pulumi.StringInput `pulumi:"baseUrl"`
 	// Timestamp (UTC) of when the provider connection was created.
 	CreatedAt pulumi.StringInput `pulumi:"createdAt"`
@@ -21193,6 +21296,8 @@ type GetAiRuntimeControlProviderConnectionsProviderConnectionArgs struct {
 	Models pulumi.StringArrayInput `pulumi:"models"`
 	// The display name of the provider connection.
 	Name pulumi.StringInput `pulumi:"name"`
+	// The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+	Region pulumi.StringInput `pulumi:"region"`
 	// An opaque identifier for the secret material backing this provider connection. Not the secret itself.
 	SecretId pulumi.StringInput `pulumi:"secretId"`
 	// Timestamp (UTC) of when the provider connection was last updated.
@@ -21250,7 +21355,12 @@ func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) ToGetAiR
 	return o
 }
 
-// The base URL of the provider's API.
+// How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`.
+func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) AuthType() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlProviderConnectionsProviderConnection) string { return v.AuthType }).(pulumi.StringOutput)
+}
+
+// The base URL of the provider's API. Only set for `api-key` connections.
 func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) BaseUrl() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiRuntimeControlProviderConnectionsProviderConnection) string { return v.BaseUrl }).(pulumi.StringOutput)
 }
@@ -21273,6 +21383,11 @@ func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) Models()
 // The display name of the provider connection.
 func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) Name() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiRuntimeControlProviderConnectionsProviderConnection) string { return v.Name }).(pulumi.StringOutput)
+}
+
+// The cloud region API requests are sent to. Only set for `aws-iam` and `gcp-iam` connections.
+func (o GetAiRuntimeControlProviderConnectionsProviderConnectionOutput) Region() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlProviderConnectionsProviderConnection) string { return v.Region }).(pulumi.StringOutput)
 }
 
 // An opaque identifier for the secret material backing this provider connection. Not the secret itself.
@@ -21567,6 +21682,18 @@ type GetAiRuntimeControlVirtualKeysVirtualKey struct {
 	Name string `pulumi:"name"`
 	// The AI model provider name.
 	Provider string `pulumi:"provider"`
+	// The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+	RpmLimit int `pulumi:"rpmLimit"`
+	// The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+	SecurityAction string `pulumi:"securityAction"`
+	// Whether AI Firewall is enabled for requests made with the virtual key.
+	SecurityEnabled bool `pulumi:"securityEnabled"`
+	// Whether spend tracking is enabled for the virtual key.
+	SpendLimitEnabled bool `pulumi:"spendLimitEnabled"`
+	// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+	SpendLimitEnabledOn string `pulumi:"spendLimitEnabledOn"`
+	// The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+	TpmLimit int `pulumi:"tpmLimit"`
 	// The type of the resource.
 	Type string `pulumi:"type"`
 	// Timestamp (UTC) of when the virtual key was last updated.
@@ -21609,6 +21736,18 @@ type GetAiRuntimeControlVirtualKeysVirtualKeyArgs struct {
 	Name pulumi.StringInput `pulumi:"name"`
 	// The AI model provider name.
 	Provider pulumi.StringInput `pulumi:"provider"`
+	// The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+	RpmLimit pulumi.IntInput `pulumi:"rpmLimit"`
+	// The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+	SecurityAction pulumi.StringInput `pulumi:"securityAction"`
+	// Whether AI Firewall is enabled for requests made with the virtual key.
+	SecurityEnabled pulumi.BoolInput `pulumi:"securityEnabled"`
+	// Whether spend tracking is enabled for the virtual key.
+	SpendLimitEnabled pulumi.BoolInput `pulumi:"spendLimitEnabled"`
+	// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+	SpendLimitEnabledOn pulumi.StringInput `pulumi:"spendLimitEnabledOn"`
+	// The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+	TpmLimit pulumi.IntInput `pulumi:"tpmLimit"`
 	// The type of the resource.
 	Type pulumi.StringInput `pulumi:"type"`
 	// Timestamp (UTC) of when the virtual key was last updated.
@@ -21718,6 +21857,36 @@ func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) Name() pulumi.StringOutp
 // The AI model provider name.
 func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) Provider() pulumi.StringOutput {
 	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) string { return v.Provider }).(pulumi.StringOutput)
+}
+
+// The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) RpmLimit() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) int { return v.RpmLimit }).(pulumi.IntOutput)
+}
+
+// The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) SecurityAction() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) string { return v.SecurityAction }).(pulumi.StringOutput)
+}
+
+// Whether AI Firewall is enabled for requests made with the virtual key.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) SecurityEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) bool { return v.SecurityEnabled }).(pulumi.BoolOutput)
+}
+
+// Whether spend tracking is enabled for the virtual key.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) SpendLimitEnabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) bool { return v.SpendLimitEnabled }).(pulumi.BoolOutput)
+}
+
+// Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) SpendLimitEnabledOn() pulumi.StringOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) string { return v.SpendLimitEnabledOn }).(pulumi.StringOutput)
+}
+
+// The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+func (o GetAiRuntimeControlVirtualKeysVirtualKeyOutput) TpmLimit() pulumi.IntOutput {
+	return o.ApplyT(func(v GetAiRuntimeControlVirtualKeysVirtualKey) int { return v.TpmLimit }).(pulumi.IntOutput)
 }
 
 // The type of the resource.
@@ -26187,6 +26356,8 @@ func (o GetVclSnippetsVclSnippetArrayOutput) Index(i pulumi.IntInput) GetVclSnip
 }
 
 func init() {
+	pulumi.RegisterInputType(reflect.TypeOf((*AiRuntimeControlVirtualKeyFailoverPolicyTargetInput)(nil)).Elem(), AiRuntimeControlVirtualKeyFailoverPolicyTargetArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayInput)(nil)).Elem(), AiRuntimeControlVirtualKeyFailoverPolicyTargetArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AlertDimensionsInput)(nil)).Elem(), AlertDimensionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AlertDimensionsPtrInput)(nil)).Elem(), AlertDimensionsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*AlertEvaluationStrategyInput)(nil)).Elem(), AlertEvaluationStrategyArgs{})
@@ -26515,6 +26686,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*GetTsigKeysKeyArrayInput)(nil)).Elem(), GetTsigKeysKeyArray{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetVclSnippetsVclSnippetInput)(nil)).Elem(), GetVclSnippetsVclSnippetArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*GetVclSnippetsVclSnippetArrayInput)(nil)).Elem(), GetVclSnippetsVclSnippetArray{})
+	pulumi.RegisterOutputType(AiRuntimeControlVirtualKeyFailoverPolicyTargetOutput{})
+	pulumi.RegisterOutputType(AiRuntimeControlVirtualKeyFailoverPolicyTargetArrayOutput{})
 	pulumi.RegisterOutputType(AlertDimensionsOutput{})
 	pulumi.RegisterOutputType(AlertDimensionsPtrOutput{})
 	pulumi.RegisterOutputType(AlertEvaluationStrategyOutput{})
