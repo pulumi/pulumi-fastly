@@ -21,6 +21,7 @@
     "files": [
         "aiRuntimeControlProviderConnection.ts",
         "aiRuntimeControlVirtualKey.ts",
+        "aiRuntimeControlVirtualKeyFailoverPolicy.ts",
         "alert.ts",
         "apiSecurityOperation.ts",
         "apiSecurityOperationTag.ts",

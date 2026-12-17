@@ -12,6 +12,8 @@ import * as utilities from "./utilities";
  * > **Note:** Deleting a virtual key also deletes any security configuration
  * associated with the key.
  *
+ * > **Note:** Clearing `expiresAt` forces a new virtual key to be created.
+ *
  * ## Example Usage
  *
  * Basic usage:
@@ -22,9 +24,25 @@ import * as utilities from "./utilities";
  *
  * const demo = new fastly.AiRuntimeControlVirtualKey("demo", {
  *     name: "prod website chatbot",
- *     model: "claude-sonnet-4-20250514",
  *     providerName: "Anthropic",
  *     expiresAt: "2026-08-05T17:13:36Z",
+ * });
+ * ```
+ *
+ * With AI Firewall and rate limits:
+ *
+ * ```typescript
+ * import * as pulumi from "@pulumi/pulumi";
+ * import * as fastly from "@pulumi/fastly";
+ *
+ * const demo = new fastly.AiRuntimeControlVirtualKey("demo", {
+ *     name: "prod website chatbot",
+ *     providerName: "Anthropic",
+ *     securityEnabled: true,
+ *     securityAction: "block",
+ *     rpmLimit: 60,
+ *     tpmLimit: 100000,
+ *     spendLimitEnabled: true,
  * });
  * ```
  *
@@ -90,7 +108,7 @@ export class AiRuntimeControlVirtualKey extends pulumi.CustomResource {
      */
     declare public /*out*/ readonly createdBy: pulumi.Output<string>;
     /**
-     * The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      */
     declare public readonly expiresAt: pulumi.Output<string | undefined>;
     /**
@@ -109,6 +127,30 @@ export class AiRuntimeControlVirtualKey extends pulumi.CustomResource {
      * The AI model provider name, e.g. `Anthropic`.
      */
     declare public readonly providerName: pulumi.Output<string>;
+    /**
+     * The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    declare public readonly rpmLimit: pulumi.Output<number | undefined>;
+    /**
+     * The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     */
+    declare public readonly securityAction: pulumi.Output<string>;
+    /**
+     * Whether AI Firewall is enabled for requests made with this virtual key.
+     */
+    declare public readonly securityEnabled: pulumi.Output<boolean>;
+    /**
+     * Whether spend tracking is enabled for this virtual key. Default `false`.
+     */
+    declare public readonly spendLimitEnabled: pulumi.Output<boolean | undefined>;
+    /**
+     * Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     */
+    declare public /*out*/ readonly spendLimitEnabledOn: pulumi.Output<string>;
+    /**
+     * The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    declare public readonly tpmLimit: pulumi.Output<number | undefined>;
     /**
      * The type of the resource.
      */
@@ -143,14 +185,17 @@ export class AiRuntimeControlVirtualKey extends pulumi.CustomResource {
             resourceInputs["model"] = state?.model;
             resourceInputs["name"] = state?.name;
             resourceInputs["providerName"] = state?.providerName;
+            resourceInputs["rpmLimit"] = state?.rpmLimit;
+            resourceInputs["securityAction"] = state?.securityAction;
+            resourceInputs["securityEnabled"] = state?.securityEnabled;
+            resourceInputs["spendLimitEnabled"] = state?.spendLimitEnabled;
+            resourceInputs["spendLimitEnabledOn"] = state?.spendLimitEnabledOn;
+            resourceInputs["tpmLimit"] = state?.tpmLimit;
             resourceInputs["type"] = state?.type;
             resourceInputs["updatedAt"] = state?.updatedAt;
             resourceInputs["userId"] = state?.userId;
         } else {
             const args = argsOrState as AiRuntimeControlVirtualKeyArgs | undefined;
-            if (args?.model === undefined && !opts.urn) {
-                throw new Error("Missing required property 'model'");
-            }
             if (args?.providerName === undefined && !opts.urn) {
                 throw new Error("Missing required property 'providerName'");
             }
@@ -158,10 +203,16 @@ export class AiRuntimeControlVirtualKey extends pulumi.CustomResource {
             resourceInputs["model"] = args?.model;
             resourceInputs["name"] = args?.name;
             resourceInputs["providerName"] = args?.providerName;
+            resourceInputs["rpmLimit"] = args?.rpmLimit;
+            resourceInputs["securityAction"] = args?.securityAction;
+            resourceInputs["securityEnabled"] = args?.securityEnabled;
+            resourceInputs["spendLimitEnabled"] = args?.spendLimitEnabled;
+            resourceInputs["tpmLimit"] = args?.tpmLimit;
             resourceInputs["accessToken"] = undefined /*out*/;
             resourceInputs["createdAt"] = undefined /*out*/;
             resourceInputs["createdBy"] = undefined /*out*/;
             resourceInputs["lastUsedAt"] = undefined /*out*/;
+            resourceInputs["spendLimitEnabledOn"] = undefined /*out*/;
             resourceInputs["type"] = undefined /*out*/;
             resourceInputs["updatedAt"] = undefined /*out*/;
             resourceInputs["userId"] = undefined /*out*/;
@@ -190,7 +241,7 @@ export interface AiRuntimeControlVirtualKeyState {
      */
     createdBy?: pulumi.Input<string | undefined>;
     /**
-     * The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      */
     expiresAt?: pulumi.Input<string | undefined>;
     /**
@@ -210,6 +261,30 @@ export interface AiRuntimeControlVirtualKeyState {
      */
     providerName?: pulumi.Input<string | undefined>;
     /**
+     * The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    rpmLimit?: pulumi.Input<number | undefined>;
+    /**
+     * The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     */
+    securityAction?: pulumi.Input<string | undefined>;
+    /**
+     * Whether AI Firewall is enabled for requests made with this virtual key.
+     */
+    securityEnabled?: pulumi.Input<boolean | undefined>;
+    /**
+     * Whether spend tracking is enabled for this virtual key. Default `false`.
+     */
+    spendLimitEnabled?: pulumi.Input<boolean | undefined>;
+    /**
+     * Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+     */
+    spendLimitEnabledOn?: pulumi.Input<string | undefined>;
+    /**
+     * The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    tpmLimit?: pulumi.Input<number | undefined>;
+    /**
      * The type of the resource.
      */
     type?: pulumi.Input<string | undefined>;
@@ -228,13 +303,13 @@ export interface AiRuntimeControlVirtualKeyState {
  */
 export interface AiRuntimeControlVirtualKeyArgs {
     /**
-     * The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+     * The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
      */
     expiresAt?: pulumi.Input<string | undefined>;
     /**
      * The AI model identifier, e.g. `claude-sonnet-4-20250514`.
      */
-    model: pulumi.Input<string>;
+    model?: pulumi.Input<string | undefined>;
     /**
      * The display name of the virtual key.
      */
@@ -243,4 +318,24 @@ export interface AiRuntimeControlVirtualKeyArgs {
      * The AI model provider name, e.g. `Anthropic`.
      */
     providerName: pulumi.Input<string>;
+    /**
+     * The requests-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    rpmLimit?: pulumi.Input<number | undefined>;
+    /**
+     * The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+     */
+    securityAction?: pulumi.Input<string | undefined>;
+    /**
+     * Whether AI Firewall is enabled for requests made with this virtual key.
+     */
+    securityEnabled?: pulumi.Input<boolean | undefined>;
+    /**
+     * Whether spend tracking is enabled for this virtual key. Default `false`.
+     */
+    spendLimitEnabled?: pulumi.Input<boolean | undefined>;
+    /**
+     * The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+     */
+    tpmLimit?: pulumi.Input<number | undefined>;
 }

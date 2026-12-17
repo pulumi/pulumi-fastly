@@ -13,8 +13,8 @@ namespace Pulumi.Fastly
     {
         /// <summary>
         /// Use this data source to get the list of virtual keys configured for your customer
-        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,
-        /// provider, or a substring match on the key name.
+        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a
+        /// substring match on the key name.
         /// 
         /// &gt; **Note:** Access tokens are never returned by this endpoint.
         /// 
@@ -56,8 +56,8 @@ namespace Pulumi.Fastly
 
         /// <summary>
         /// Use this data source to get the list of virtual keys configured for your customer
-        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,
-        /// provider, or a substring match on the key name.
+        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a
+        /// substring match on the key name.
         /// 
         /// &gt; **Note:** Access tokens are never returned by this endpoint.
         /// 
@@ -99,8 +99,8 @@ namespace Pulumi.Fastly
 
         /// <summary>
         /// Use this data source to get the list of virtual keys configured for your customer
-        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by model,
-        /// provider, or a substring match on the key name.
+        /// account in [Fastly AI Runtime Control](https://www.fastly.com/documentation/reference/api/ai-runtime-control/), optionally filtered by provider or a
+        /// substring match on the key name.
         /// 
         /// &gt; **Note:** Access tokens are never returned by this endpoint.
         /// 

@@ -15,6 +15,11 @@ export type AiRuntimeControlVirtualKey = import("./aiRuntimeControlVirtualKey").
 export const AiRuntimeControlVirtualKey: typeof import("./aiRuntimeControlVirtualKey").AiRuntimeControlVirtualKey = null as any;
 utilities.lazyLoad(exports, ["AiRuntimeControlVirtualKey"], () => require("./aiRuntimeControlVirtualKey"));
 
+export { AiRuntimeControlVirtualKeyFailoverPolicyArgs, AiRuntimeControlVirtualKeyFailoverPolicyState } from "./aiRuntimeControlVirtualKeyFailoverPolicy";
+export type AiRuntimeControlVirtualKeyFailoverPolicy = import("./aiRuntimeControlVirtualKeyFailoverPolicy").AiRuntimeControlVirtualKeyFailoverPolicy;
+export const AiRuntimeControlVirtualKeyFailoverPolicy: typeof import("./aiRuntimeControlVirtualKeyFailoverPolicy").AiRuntimeControlVirtualKeyFailoverPolicy = null as any;
+utilities.lazyLoad(exports, ["AiRuntimeControlVirtualKeyFailoverPolicy"], () => require("./aiRuntimeControlVirtualKeyFailoverPolicy"));
+
 export { AlertArgs, AlertState } from "./alert";
 export type Alert = import("./alert").Alert;
 export const Alert: typeof import("./alert").Alert = null as any;
@@ -596,6 +601,8 @@ const _module = {
                 return new AiRuntimeControlProviderConnection(name, <any>undefined, { urn })
             case "fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey":
                 return new AiRuntimeControlVirtualKey(name, <any>undefined, { urn })
+            case "fastly:index/aiRuntimeControlVirtualKeyFailoverPolicy:AiRuntimeControlVirtualKeyFailoverPolicy":
+                return new AiRuntimeControlVirtualKeyFailoverPolicy(name, <any>undefined, { urn })
             case "fastly:index/alert:Alert":
                 return new Alert(name, <any>undefined, { urn })
             case "fastly:index/apiSecurityOperation:ApiSecurityOperation":
@@ -715,6 +722,7 @@ const _module = {
 };
 pulumi.runtime.registerResourceModule("fastly", "index/aiRuntimeControlProviderConnection", _module)
 pulumi.runtime.registerResourceModule("fastly", "index/aiRuntimeControlVirtualKey", _module)
+pulumi.runtime.registerResourceModule("fastly", "index/aiRuntimeControlVirtualKeyFailoverPolicy", _module)
 pulumi.runtime.registerResourceModule("fastly", "index/alert", _module)
 pulumi.runtime.registerResourceModule("fastly", "index/apiSecurityOperation", _module)
 pulumi.runtime.registerResourceModule("fastly", "index/apiSecurityOperationTag", _module)

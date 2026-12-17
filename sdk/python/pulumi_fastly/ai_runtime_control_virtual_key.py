@@ -19,36 +19,45 @@ __all__ = ['AiRuntimeControlVirtualKeyArgs', 'AiRuntimeControlVirtualKey']
 @pulumi.input_type
 class AiRuntimeControlVirtualKeyArgs:
     def __init__(__self__, *,
-                 model: pulumi.Input[_builtins.str],
                  provider_name: pulumi.Input[_builtins.str],
                  expires_at: pulumi.Input[Optional[_builtins.str]] = None,
-                 name: pulumi.Input[Optional[_builtins.str]] = None):
+                 model: pulumi.Input[Optional[_builtins.str]] = None,
+                 name: pulumi.Input[Optional[_builtins.str]] = None,
+                 rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+                 security_action: pulumi.Input[Optional[_builtins.str]] = None,
+                 security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 tpm_limit: pulumi.Input[Optional[_builtins.int]] = None):
         """
         The set of arguments for constructing a AiRuntimeControlVirtualKey resource.
 
-        :param pulumi.Input[_builtins.str] model: The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         :param pulumi.Input[_builtins.str] provider_name: The AI model provider name, e.g. `Anthropic`.
-        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
+        :param pulumi.Input[_builtins.str] model: The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         :param pulumi.Input[_builtins.str] name: The display name of the virtual key.
+        :param pulumi.Input[_builtins.int] rpm_limit: The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        :param pulumi.Input[_builtins.str] security_action: The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        :param pulumi.Input[_builtins.bool] security_enabled: Whether AI Firewall is enabled for requests made with this virtual key.
+        :param pulumi.Input[_builtins.bool] spend_limit_enabled: Whether spend tracking is enabled for this virtual key. Default `false`.
+        :param pulumi.Input[_builtins.int] tpm_limit: The tokens-per-minute rate limit for this virtual key. Omit for no limit.
         """
-        pulumi.set(__self__, "model", model)
         pulumi.set(__self__, "provider_name", provider_name)
         if expires_at is not None:
             pulumi.set(__self__, "expires_at", expires_at)
+        if model is not None:
+            pulumi.set(__self__, "model", model)
         if name is not None:
             pulumi.set(__self__, "name", name)
-
-    @_builtins.property
-    @pulumi.getter
-    def model(self) -> pulumi.Input[_builtins.str]:
-        """
-        The AI model identifier, e.g. `claude-sonnet-4-20250514`.
-        """
-        return pulumi.get(self, "model")
-
-    @model.setter
-    def model(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "model", value)
+        if rpm_limit is not None:
+            pulumi.set(__self__, "rpm_limit", rpm_limit)
+        if security_action is not None:
+            pulumi.set(__self__, "security_action", security_action)
+        if security_enabled is not None:
+            pulumi.set(__self__, "security_enabled", security_enabled)
+        if spend_limit_enabled is not None:
+            pulumi.set(__self__, "spend_limit_enabled", spend_limit_enabled)
+        if tpm_limit is not None:
+            pulumi.set(__self__, "tpm_limit", tpm_limit)
 
     @_builtins.property
     @pulumi.getter(name="providerName")
@@ -66,13 +75,25 @@ class AiRuntimeControlVirtualKeyArgs:
     @pulumi.getter(name="expiresAt")
     def expires_at(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         """
         return pulumi.get(self, "expires_at")
 
     @expires_at.setter
     def expires_at(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "expires_at", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def model(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The AI model identifier, e.g. `claude-sonnet-4-20250514`.
+        """
+        return pulumi.get(self, "model")
+
+    @model.setter
+    def model(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "model", value)
 
     @_builtins.property
     @pulumi.getter
@@ -86,6 +107,66 @@ class AiRuntimeControlVirtualKeyArgs:
     def name(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "name", value)
 
+    @_builtins.property
+    @pulumi.getter(name="rpmLimit")
+    def rpm_limit(self) -> pulumi.Input[Optional[_builtins.int]]:
+        """
+        The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "rpm_limit")
+
+    @rpm_limit.setter
+    def rpm_limit(self, value: pulumi.Input[Optional[_builtins.int]]):
+        pulumi.set(self, "rpm_limit", value)
+
+    @_builtins.property
+    @pulumi.getter(name="securityAction")
+    def security_action(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        """
+        return pulumi.get(self, "security_action")
+
+    @security_action.setter
+    def security_action(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "security_action", value)
+
+    @_builtins.property
+    @pulumi.getter(name="securityEnabled")
+    def security_enabled(self) -> pulumi.Input[Optional[_builtins.bool]]:
+        """
+        Whether AI Firewall is enabled for requests made with this virtual key.
+        """
+        return pulumi.get(self, "security_enabled")
+
+    @security_enabled.setter
+    def security_enabled(self, value: pulumi.Input[Optional[_builtins.bool]]):
+        pulumi.set(self, "security_enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabled")
+    def spend_limit_enabled(self) -> pulumi.Input[Optional[_builtins.bool]]:
+        """
+        Whether spend tracking is enabled for this virtual key. Default `false`.
+        """
+        return pulumi.get(self, "spend_limit_enabled")
+
+    @spend_limit_enabled.setter
+    def spend_limit_enabled(self, value: pulumi.Input[Optional[_builtins.bool]]):
+        pulumi.set(self, "spend_limit_enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="tpmLimit")
+    def tpm_limit(self) -> pulumi.Input[Optional[_builtins.int]]:
+        """
+        The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "tpm_limit")
+
+    @tpm_limit.setter
+    def tpm_limit(self, value: pulumi.Input[Optional[_builtins.int]]):
+        pulumi.set(self, "tpm_limit", value)
+
 
 @pulumi.input_type
 class _AiRuntimeControlVirtualKeyState:
@@ -98,6 +179,12 @@ class _AiRuntimeControlVirtualKeyState:
                  model: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None,
                  provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+                 rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+                 security_action: pulumi.Input[Optional[_builtins.str]] = None,
+                 security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 spend_limit_enabled_on: pulumi.Input[Optional[_builtins.str]] = None,
+                 tpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
                  type: pulumi.Input[Optional[_builtins.str]] = None,
                  updated_at: pulumi.Input[Optional[_builtins.str]] = None,
                  user_id: pulumi.Input[Optional[_builtins.str]] = None):
@@ -107,11 +194,17 @@ class _AiRuntimeControlVirtualKeyState:
         :param pulumi.Input[_builtins.str] access_token: The access token for this virtual key. Only returned by the API when the key is created, and cannot be retrieved again afterward.
         :param pulumi.Input[_builtins.str] created_at: Timestamp (UTC) of when the virtual key was created.
         :param pulumi.Input[_builtins.str] created_by: The display name of the user who created the virtual key.
-        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         :param pulumi.Input[_builtins.str] last_used_at: Timestamp (UTC) of when the virtual key was last used to make a request.
         :param pulumi.Input[_builtins.str] model: The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         :param pulumi.Input[_builtins.str] name: The display name of the virtual key.
         :param pulumi.Input[_builtins.str] provider_name: The AI model provider name, e.g. `Anthropic`.
+        :param pulumi.Input[_builtins.int] rpm_limit: The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        :param pulumi.Input[_builtins.str] security_action: The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        :param pulumi.Input[_builtins.bool] security_enabled: Whether AI Firewall is enabled for requests made with this virtual key.
+        :param pulumi.Input[_builtins.bool] spend_limit_enabled: Whether spend tracking is enabled for this virtual key. Default `false`.
+        :param pulumi.Input[_builtins.str] spend_limit_enabled_on: Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+        :param pulumi.Input[_builtins.int] tpm_limit: The tokens-per-minute rate limit for this virtual key. Omit for no limit.
         :param pulumi.Input[_builtins.str] type: The type of the resource.
         :param pulumi.Input[_builtins.str] updated_at: Timestamp (UTC) of when the virtual key was last updated.
         :param pulumi.Input[_builtins.str] user_id: The ID of the user who created the virtual key.
@@ -132,6 +225,18 @@ class _AiRuntimeControlVirtualKeyState:
             pulumi.set(__self__, "name", name)
         if provider_name is not None:
             pulumi.set(__self__, "provider_name", provider_name)
+        if rpm_limit is not None:
+            pulumi.set(__self__, "rpm_limit", rpm_limit)
+        if security_action is not None:
+            pulumi.set(__self__, "security_action", security_action)
+        if security_enabled is not None:
+            pulumi.set(__self__, "security_enabled", security_enabled)
+        if spend_limit_enabled is not None:
+            pulumi.set(__self__, "spend_limit_enabled", spend_limit_enabled)
+        if spend_limit_enabled_on is not None:
+            pulumi.set(__self__, "spend_limit_enabled_on", spend_limit_enabled_on)
+        if tpm_limit is not None:
+            pulumi.set(__self__, "tpm_limit", tpm_limit)
         if type is not None:
             pulumi.set(__self__, "type", type)
         if updated_at is not None:
@@ -179,7 +284,7 @@ class _AiRuntimeControlVirtualKeyState:
     @pulumi.getter(name="expiresAt")
     def expires_at(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         """
         return pulumi.get(self, "expires_at")
 
@@ -236,6 +341,78 @@ class _AiRuntimeControlVirtualKeyState:
         pulumi.set(self, "provider_name", value)
 
     @_builtins.property
+    @pulumi.getter(name="rpmLimit")
+    def rpm_limit(self) -> pulumi.Input[Optional[_builtins.int]]:
+        """
+        The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "rpm_limit")
+
+    @rpm_limit.setter
+    def rpm_limit(self, value: pulumi.Input[Optional[_builtins.int]]):
+        pulumi.set(self, "rpm_limit", value)
+
+    @_builtins.property
+    @pulumi.getter(name="securityAction")
+    def security_action(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        """
+        return pulumi.get(self, "security_action")
+
+    @security_action.setter
+    def security_action(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "security_action", value)
+
+    @_builtins.property
+    @pulumi.getter(name="securityEnabled")
+    def security_enabled(self) -> pulumi.Input[Optional[_builtins.bool]]:
+        """
+        Whether AI Firewall is enabled for requests made with this virtual key.
+        """
+        return pulumi.get(self, "security_enabled")
+
+    @security_enabled.setter
+    def security_enabled(self, value: pulumi.Input[Optional[_builtins.bool]]):
+        pulumi.set(self, "security_enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabled")
+    def spend_limit_enabled(self) -> pulumi.Input[Optional[_builtins.bool]]:
+        """
+        Whether spend tracking is enabled for this virtual key. Default `false`.
+        """
+        return pulumi.get(self, "spend_limit_enabled")
+
+    @spend_limit_enabled.setter
+    def spend_limit_enabled(self, value: pulumi.Input[Optional[_builtins.bool]]):
+        pulumi.set(self, "spend_limit_enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabledOn")
+    def spend_limit_enabled_on(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+        """
+        return pulumi.get(self, "spend_limit_enabled_on")
+
+    @spend_limit_enabled_on.setter
+    def spend_limit_enabled_on(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "spend_limit_enabled_on", value)
+
+    @_builtins.property
+    @pulumi.getter(name="tpmLimit")
+    def tpm_limit(self) -> pulumi.Input[Optional[_builtins.int]]:
+        """
+        The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "tpm_limit")
+
+    @tpm_limit.setter
+    def tpm_limit(self, value: pulumi.Input[Optional[_builtins.int]]):
+        pulumi.set(self, "tpm_limit", value)
+
+    @_builtins.property
     @pulumi.getter
     def type(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
@@ -282,6 +459,11 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
                  model: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None,
                  provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+                 rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+                 security_action: pulumi.Input[Optional[_builtins.str]] = None,
+                 security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 tpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
                  __props__=None):
         """
         Provides a Fastly AI Runtime Control virtual key, used to authenticate
@@ -290,6 +472,8 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
 
         > **Note:** Deleting a virtual key also deletes any security configuration
         associated with the key.
+
+        > **Note:** Clearing `expires_at` forces a new virtual key to be created.
 
         ## Example Usage
 
@@ -301,9 +485,24 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
 
         demo = fastly.AiRuntimeControlVirtualKey("demo",
             name="prod website chatbot",
-            model="claude-sonnet-4-20250514",
             provider_name="Anthropic",
             expires_at="2026-08-05T17:13:36Z")
+        ```
+
+        With AI Firewall and rate limits:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        demo = fastly.AiRuntimeControlVirtualKey("demo",
+            name="prod website chatbot",
+            provider_name="Anthropic",
+            security_enabled=True,
+            security_action="block",
+            rpm_limit=60,
+            tpm_limit=100000,
+            spend_limit_enabled=True)
         ```
 
         ## Import
@@ -319,10 +518,15 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         :param pulumi.Input[_builtins.str] model: The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         :param pulumi.Input[_builtins.str] name: The display name of the virtual key.
         :param pulumi.Input[_builtins.str] provider_name: The AI model provider name, e.g. `Anthropic`.
+        :param pulumi.Input[_builtins.int] rpm_limit: The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        :param pulumi.Input[_builtins.str] security_action: The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        :param pulumi.Input[_builtins.bool] security_enabled: Whether AI Firewall is enabled for requests made with this virtual key.
+        :param pulumi.Input[_builtins.bool] spend_limit_enabled: Whether spend tracking is enabled for this virtual key. Default `false`.
+        :param pulumi.Input[_builtins.int] tpm_limit: The tokens-per-minute rate limit for this virtual key. Omit for no limit.
         """
         ...
     @overload
@@ -338,6 +542,8 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
         > **Note:** Deleting a virtual key also deletes any security configuration
         associated with the key.
 
+        > **Note:** Clearing `expires_at` forces a new virtual key to be created.
+
         ## Example Usage
 
         Basic usage:
@@ -348,9 +554,24 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
 
         demo = fastly.AiRuntimeControlVirtualKey("demo",
             name="prod website chatbot",
-            model="claude-sonnet-4-20250514",
             provider_name="Anthropic",
             expires_at="2026-08-05T17:13:36Z")
+        ```
+
+        With AI Firewall and rate limits:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        demo = fastly.AiRuntimeControlVirtualKey("demo",
+            name="prod website chatbot",
+            provider_name="Anthropic",
+            security_enabled=True,
+            security_action="block",
+            rpm_limit=60,
+            tpm_limit=100000,
+            spend_limit_enabled=True)
         ```
 
         ## Import
@@ -383,6 +604,11 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
                  model: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None,
                  provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+                 rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+                 security_action: pulumi.Input[Optional[_builtins.str]] = None,
+                 security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+                 tpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
                  __props__=None):
         opts = pulumi.ResourceOptions.merge(_utilities.get_resource_opts_defaults(), opts)
         if not isinstance(opts, pulumi.ResourceOptions):
@@ -393,17 +619,21 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
             __props__ = AiRuntimeControlVirtualKeyArgs.__new__(AiRuntimeControlVirtualKeyArgs)
 
             __props__.__dict__["expires_at"] = expires_at
-            if model is None and not opts.urn:
-                raise TypeError("Missing required property 'model'")
             __props__.__dict__["model"] = model
             __props__.__dict__["name"] = name
             if provider_name is None and not opts.urn:
                 raise TypeError("Missing required property 'provider_name'")
             __props__.__dict__["provider_name"] = provider_name
+            __props__.__dict__["rpm_limit"] = rpm_limit
+            __props__.__dict__["security_action"] = security_action
+            __props__.__dict__["security_enabled"] = security_enabled
+            __props__.__dict__["spend_limit_enabled"] = spend_limit_enabled
+            __props__.__dict__["tpm_limit"] = tpm_limit
             __props__.__dict__["access_token"] = None
             __props__.__dict__["created_at"] = None
             __props__.__dict__["created_by"] = None
             __props__.__dict__["last_used_at"] = None
+            __props__.__dict__["spend_limit_enabled_on"] = None
             __props__.__dict__["type"] = None
             __props__.__dict__["updated_at"] = None
             __props__.__dict__["user_id"] = None
@@ -427,6 +657,12 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
             model: pulumi.Input[Optional[_builtins.str]] = None,
             name: pulumi.Input[Optional[_builtins.str]] = None,
             provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+            rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+            security_action: pulumi.Input[Optional[_builtins.str]] = None,
+            security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            spend_limit_enabled_on: pulumi.Input[Optional[_builtins.str]] = None,
+            tpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
             type: pulumi.Input[Optional[_builtins.str]] = None,
             updated_at: pulumi.Input[Optional[_builtins.str]] = None,
             user_id: pulumi.Input[Optional[_builtins.str]] = None) -> 'AiRuntimeControlVirtualKey':
@@ -440,11 +676,17 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
         :param pulumi.Input[_builtins.str] access_token: The access token for this virtual key. Only returned by the API when the key is created, and cannot be retrieved again afterward.
         :param pulumi.Input[_builtins.str] created_at: Timestamp (UTC) of when the virtual key was created.
         :param pulumi.Input[_builtins.str] created_by: The display name of the user who created the virtual key.
-        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        :param pulumi.Input[_builtins.str] expires_at: The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         :param pulumi.Input[_builtins.str] last_used_at: Timestamp (UTC) of when the virtual key was last used to make a request.
         :param pulumi.Input[_builtins.str] model: The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         :param pulumi.Input[_builtins.str] name: The display name of the virtual key.
         :param pulumi.Input[_builtins.str] provider_name: The AI model provider name, e.g. `Anthropic`.
+        :param pulumi.Input[_builtins.int] rpm_limit: The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        :param pulumi.Input[_builtins.str] security_action: The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        :param pulumi.Input[_builtins.bool] security_enabled: Whether AI Firewall is enabled for requests made with this virtual key.
+        :param pulumi.Input[_builtins.bool] spend_limit_enabled: Whether spend tracking is enabled for this virtual key. Default `false`.
+        :param pulumi.Input[_builtins.str] spend_limit_enabled_on: Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+        :param pulumi.Input[_builtins.int] tpm_limit: The tokens-per-minute rate limit for this virtual key. Omit for no limit.
         :param pulumi.Input[_builtins.str] type: The type of the resource.
         :param pulumi.Input[_builtins.str] updated_at: Timestamp (UTC) of when the virtual key was last updated.
         :param pulumi.Input[_builtins.str] user_id: The ID of the user who created the virtual key.
@@ -461,6 +703,12 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
         __props__.__dict__["model"] = model
         __props__.__dict__["name"] = name
         __props__.__dict__["provider_name"] = provider_name
+        __props__.__dict__["rpm_limit"] = rpm_limit
+        __props__.__dict__["security_action"] = security_action
+        __props__.__dict__["security_enabled"] = security_enabled
+        __props__.__dict__["spend_limit_enabled"] = spend_limit_enabled
+        __props__.__dict__["spend_limit_enabled_on"] = spend_limit_enabled_on
+        __props__.__dict__["tpm_limit"] = tpm_limit
         __props__.__dict__["type"] = type
         __props__.__dict__["updated_at"] = updated_at
         __props__.__dict__["user_id"] = user_id
@@ -477,6 +725,12 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
             model: pulumi.Input[Optional[_builtins.str]] = None,
             name: pulumi.Input[Optional[_builtins.str]] = None,
             provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+            rpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
+            security_action: pulumi.Input[Optional[_builtins.str]] = None,
+            security_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            spend_limit_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            spend_limit_enabled_on: pulumi.Input[Optional[_builtins.str]] = None,
+            tpm_limit: pulumi.Input[Optional[_builtins.int]] = None,
             type: pulumi.Input[Optional[_builtins.str]] = None,
             updated_at: pulumi.Input[Optional[_builtins.str]] = None,
             user_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
@@ -489,6 +743,12 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
         __props__["model"] = model
         __props__["name"] = name
         __props__["providerName"] = provider_name
+        __props__["rpmLimit"] = rpm_limit
+        __props__["securityAction"] = security_action
+        __props__["securityEnabled"] = security_enabled
+        __props__["spendLimitEnabled"] = spend_limit_enabled
+        __props__["spendLimitEnabledOn"] = spend_limit_enabled_on
+        __props__["tpmLimit"] = tpm_limit
         __props__["type"] = type
         __props__["updatedAt"] = updated_at
         __props__["userId"] = user_id
@@ -522,7 +782,7 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
     @pulumi.getter(name="expiresAt")
     def expires_at(self) -> pulumi.Output[Optional[_builtins.str]]:
         """
-        The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         """
         return pulumi.get(self, "expires_at")
 
@@ -557,6 +817,54 @@ class AiRuntimeControlVirtualKey(pulumi.CustomResource):
         The AI model provider name, e.g. `Anthropic`.
         """
         return pulumi.get(self, "provider_name")
+
+    @_builtins.property
+    @pulumi.getter(name="rpmLimit")
+    def rpm_limit(self) -> pulumi.Output[Optional[_builtins.int]]:
+        """
+        The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "rpm_limit")
+
+    @_builtins.property
+    @pulumi.getter(name="securityAction")
+    def security_action(self) -> pulumi.Output[_builtins.str]:
+        """
+        The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `log`, `block`, or `replace`.
+        """
+        return pulumi.get(self, "security_action")
+
+    @_builtins.property
+    @pulumi.getter(name="securityEnabled")
+    def security_enabled(self) -> pulumi.Output[_builtins.bool]:
+        """
+        Whether AI Firewall is enabled for requests made with this virtual key.
+        """
+        return pulumi.get(self, "security_enabled")
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabled")
+    def spend_limit_enabled(self) -> pulumi.Output[Optional[_builtins.bool]]:
+        """
+        Whether spend tracking is enabled for this virtual key. Default `false`.
+        """
+        return pulumi.get(self, "spend_limit_enabled")
+
+    @_builtins.property
+    @pulumi.getter(name="spendLimitEnabledOn")
+    def spend_limit_enabled_on(self) -> pulumi.Output[_builtins.str]:
+        """
+        Timestamp (UTC) of when `spend_limit_enabled` was last set to `true`. Not cleared when the spend limit is later disabled.
+        """
+        return pulumi.get(self, "spend_limit_enabled_on")
+
+    @_builtins.property
+    @pulumi.getter(name="tpmLimit")
+    def tpm_limit(self) -> pulumi.Output[Optional[_builtins.int]]:
+        """
+        The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        """
+        return pulumi.get(self, "tpm_limit")
 
     @_builtins.property
     @pulumi.getter

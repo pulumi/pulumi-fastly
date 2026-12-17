@@ -17,14 +17,14 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
     public static final AiRuntimeControlProviderConnectionState Empty = new AiRuntimeControlProviderConnectionState();
 
     /**
-     * The provider&#39;s secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+     * The provider&#39;s secret API key. Required when `authType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
      * 
      */
     @Import(name="apiKey")
     private @Nullable Output<String> apiKey;
 
     /**
-     * @return The provider&#39;s secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+     * @return The provider&#39;s secret API key. Required when `authType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
      * 
      */
     public Optional<Output<String>> apiKey() {
@@ -32,14 +32,29 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
     }
 
     /**
-     * The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+     * How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider&#39;s API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+     * 
+     */
+    @Import(name="authType")
+    private @Nullable Output<String> authType;
+
+    /**
+     * @return How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider&#39;s API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+     * 
+     */
+    public Optional<Output<String>> authType() {
+        return Optional.ofNullable(this.authType);
+    }
+
+    /**
+     * The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Required when `authType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
      * 
      */
     @Import(name="baseUrl")
     private @Nullable Output<String> baseUrl;
 
     /**
-     * @return The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+     * @return The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Required when `authType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
      * 
      */
     public Optional<Output<String>> baseUrl() {
@@ -62,6 +77,21 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
     }
 
     /**
+     * The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `authType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="customerRoleArn")
+    private @Nullable Output<String> customerRoleArn;
+
+    /**
+     * @return The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `authType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> customerRoleArn() {
+        return Optional.ofNullable(this.customerRoleArn);
+    }
+
+    /**
      * The set of AI model identifiers this provider connection is allowed to use, e.g. `[&#34;gpt-4o&#34;, &#34;gpt-4o-mini&#34;]`.
      * 
      */
@@ -77,18 +107,78 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
     }
 
     /**
-     * The display name of the provider connection. Changing this forces a new provider connection to be created.
+     * The display name of the provider connection. Must be `bedrock` when `authType` is `aws-iam`, and `vertex` when `authType` is `gcp-iam`. Changing this forces a new provider connection to be created.
      * 
      */
     @Import(name="name")
     private @Nullable Output<String> name;
 
     /**
-     * @return The display name of the provider connection. Changing this forces a new provider connection to be created.
+     * @return The display name of the provider connection. Must be `bedrock` when `authType` is `aws-iam`, and `vertex` when `authType` is `gcp-iam`. Changing this forces a new provider connection to be created.
      * 
      */
     public Optional<Output<String>> name() {
         return Optional.ofNullable(this.name);
+    }
+
+    /**
+     * The Google Cloud workload identity pool ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="poolId")
+    private @Nullable Output<String> poolId;
+
+    /**
+     * @return The Google Cloud workload identity pool ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> poolId() {
+        return Optional.ofNullable(this.poolId);
+    }
+
+    /**
+     * The Google Cloud project ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="projectId")
+    private @Nullable Output<String> projectId;
+
+    /**
+     * @return The Google Cloud project ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> projectId() {
+        return Optional.ofNullable(this.projectId);
+    }
+
+    /**
+     * The Google Cloud project number. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="projectNumber")
+    private @Nullable Output<String> projectNumber;
+
+    /**
+     * @return The Google Cloud project number. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> projectNumber() {
+        return Optional.ofNullable(this.projectNumber);
+    }
+
+    /**
+     * The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `authType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+     * 
+     */
+    @Import(name="region")
+    private @Nullable Output<String> region;
+
+    /**
+     * @return The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `authType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+     * 
+     */
+    public Optional<Output<String>> region() {
+        return Optional.ofNullable(this.region);
     }
 
     /**
@@ -107,6 +197,21 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
     }
 
     /**
+     * The email of the Google Cloud service account to impersonate. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="serviceAccountEmail")
+    private @Nullable Output<String> serviceAccountEmail;
+
+    /**
+     * @return The email of the Google Cloud service account to impersonate. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> serviceAccountEmail() {
+        return Optional.ofNullable(this.serviceAccountEmail);
+    }
+
+    /**
      * Timestamp (UTC) of when the provider connection was last updated.
      * 
      */
@@ -121,16 +226,39 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         return Optional.ofNullable(this.updatedAt);
     }
 
+    /**
+     * The Google Cloud workload identity provider ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    @Import(name="workloadProviderId")
+    private @Nullable Output<String> workloadProviderId;
+
+    /**
+     * @return The Google Cloud workload identity provider ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+     * 
+     */
+    public Optional<Output<String>> workloadProviderId() {
+        return Optional.ofNullable(this.workloadProviderId);
+    }
+
     private AiRuntimeControlProviderConnectionState() {}
 
     private AiRuntimeControlProviderConnectionState(AiRuntimeControlProviderConnectionState $) {
         this.apiKey = $.apiKey;
+        this.authType = $.authType;
         this.baseUrl = $.baseUrl;
         this.createdAt = $.createdAt;
+        this.customerRoleArn = $.customerRoleArn;
         this.models = $.models;
         this.name = $.name;
+        this.poolId = $.poolId;
+        this.projectId = $.projectId;
+        this.projectNumber = $.projectNumber;
+        this.region = $.region;
         this.secretId = $.secretId;
+        this.serviceAccountEmail = $.serviceAccountEmail;
         this.updatedAt = $.updatedAt;
+        this.workloadProviderId = $.workloadProviderId;
     }
 
     public static Builder builder() {
@@ -152,7 +280,7 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param apiKey The provider&#39;s secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+         * @param apiKey The provider&#39;s secret API key. Required when `authType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
          * 
          * @return builder
          * 
@@ -163,7 +291,7 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param apiKey The provider&#39;s secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+         * @param apiKey The provider&#39;s secret API key. Required when `authType` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
          * 
          * @return builder
          * 
@@ -173,7 +301,28 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param baseUrl The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+         * @param authType How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider&#39;s API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder authType(@Nullable Output<String> authType) {
+            $.authType = authType;
+            return this;
+        }
+
+        /**
+         * @param authType How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider&#39;s API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder authType(String authType) {
+            return authType(Output.of(authType));
+        }
+
+        /**
+         * @param baseUrl The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Required when `authType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
          * 
          * @return builder
          * 
@@ -184,7 +333,7 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param baseUrl The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+         * @param baseUrl The base URL of the provider&#39;s API, e.g. `https://api.openai.com`. Required when `authType` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
          * 
          * @return builder
          * 
@@ -212,6 +361,27 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
          */
         public Builder createdAt(String createdAt) {
             return createdAt(Output.of(createdAt));
+        }
+
+        /**
+         * @param customerRoleArn The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `authType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder customerRoleArn(@Nullable Output<String> customerRoleArn) {
+            $.customerRoleArn = customerRoleArn;
+            return this;
+        }
+
+        /**
+         * @param customerRoleArn The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `authType` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder customerRoleArn(String customerRoleArn) {
+            return customerRoleArn(Output.of(customerRoleArn));
         }
 
         /**
@@ -246,7 +416,7 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param name The display name of the provider connection. Changing this forces a new provider connection to be created.
+         * @param name The display name of the provider connection. Must be `bedrock` when `authType` is `aws-iam`, and `vertex` when `authType` is `gcp-iam`. Changing this forces a new provider connection to be created.
          * 
          * @return builder
          * 
@@ -257,13 +427,97 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
-         * @param name The display name of the provider connection. Changing this forces a new provider connection to be created.
+         * @param name The display name of the provider connection. Must be `bedrock` when `authType` is `aws-iam`, and `vertex` when `authType` is `gcp-iam`. Changing this forces a new provider connection to be created.
          * 
          * @return builder
          * 
          */
         public Builder name(String name) {
             return name(Output.of(name));
+        }
+
+        /**
+         * @param poolId The Google Cloud workload identity pool ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder poolId(@Nullable Output<String> poolId) {
+            $.poolId = poolId;
+            return this;
+        }
+
+        /**
+         * @param poolId The Google Cloud workload identity pool ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder poolId(String poolId) {
+            return poolId(Output.of(poolId));
+        }
+
+        /**
+         * @param projectId The Google Cloud project ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder projectId(@Nullable Output<String> projectId) {
+            $.projectId = projectId;
+            return this;
+        }
+
+        /**
+         * @param projectId The Google Cloud project ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder projectId(String projectId) {
+            return projectId(Output.of(projectId));
+        }
+
+        /**
+         * @param projectNumber The Google Cloud project number. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder projectNumber(@Nullable Output<String> projectNumber) {
+            $.projectNumber = projectNumber;
+            return this;
+        }
+
+        /**
+         * @param projectNumber The Google Cloud project number. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder projectNumber(String projectNumber) {
+            return projectNumber(Output.of(projectNumber));
+        }
+
+        /**
+         * @param region The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `authType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder region(@Nullable Output<String> region) {
+            $.region = region;
+            return this;
+        }
+
+        /**
+         * @param region The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `authType` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder region(String region) {
+            return region(Output.of(region));
         }
 
         /**
@@ -288,6 +542,27 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
         }
 
         /**
+         * @param serviceAccountEmail The email of the Google Cloud service account to impersonate. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder serviceAccountEmail(@Nullable Output<String> serviceAccountEmail) {
+            $.serviceAccountEmail = serviceAccountEmail;
+            return this;
+        }
+
+        /**
+         * @param serviceAccountEmail The email of the Google Cloud service account to impersonate. Required when `authType` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder serviceAccountEmail(String serviceAccountEmail) {
+            return serviceAccountEmail(Output.of(serviceAccountEmail));
+        }
+
+        /**
          * @param updatedAt Timestamp (UTC) of when the provider connection was last updated.
          * 
          * @return builder
@@ -306,6 +581,27 @@ public final class AiRuntimeControlProviderConnectionState extends com.pulumi.re
          */
         public Builder updatedAt(String updatedAt) {
             return updatedAt(Output.of(updatedAt));
+        }
+
+        /**
+         * @param workloadProviderId The Google Cloud workload identity provider ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workloadProviderId(@Nullable Output<String> workloadProviderId) {
+            $.workloadProviderId = workloadProviderId;
+            return this;
+        }
+
+        /**
+         * @param workloadProviderId The Google Cloud workload identity provider ID. Required when `authType` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workloadProviderId(String workloadProviderId) {
+            return workloadProviderId(Output.of(workloadProviderId));
         }
 
         public AiRuntimeControlProviderConnectionState build() {

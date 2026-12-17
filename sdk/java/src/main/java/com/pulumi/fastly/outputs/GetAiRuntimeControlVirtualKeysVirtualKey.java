@@ -5,6 +5,8 @@ package com.pulumi.fastly.outputs;
 
 import com.pulumi.core.annotations.CustomType;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
+import java.lang.Boolean;
+import java.lang.Integer;
 import java.lang.String;
 import java.util.Objects;
 
@@ -60,6 +62,36 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
      * 
      */
     private String provider;
+    /**
+     * @return The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+     * 
+     */
+    private Integer rpmLimit;
+    /**
+     * @return The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+     * 
+     */
+    private String securityAction;
+    /**
+     * @return Whether AI Firewall is enabled for requests made with the virtual key.
+     * 
+     */
+    private Boolean securityEnabled;
+    /**
+     * @return Whether spend tracking is enabled for the virtual key.
+     * 
+     */
+    private Boolean spendLimitEnabled;
+    /**
+     * @return Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+     * 
+     */
+    private String spendLimitEnabledOn;
+    /**
+     * @return The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+     * 
+     */
+    private Integer tpmLimit;
     /**
      * @return The type of the resource.
      * 
@@ -153,6 +185,48 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
         return this.provider;
     }
     /**
+     * @return The requests-per-minute rate limit for the virtual key. `0` if there is no limit.
+     * 
+     */
+    public Integer rpmLimit() {
+        return this.rpmLimit;
+    }
+    /**
+     * @return The action AI Firewall takes when it detects a violation. One of `log`, `block`, or `replace`. Empty if it has not been set.
+     * 
+     */
+    public String securityAction() {
+        return this.securityAction;
+    }
+    /**
+     * @return Whether AI Firewall is enabled for requests made with the virtual key.
+     * 
+     */
+    public Boolean securityEnabled() {
+        return this.securityEnabled;
+    }
+    /**
+     * @return Whether spend tracking is enabled for the virtual key.
+     * 
+     */
+    public Boolean spendLimitEnabled() {
+        return this.spendLimitEnabled;
+    }
+    /**
+     * @return Timestamp (UTC) of when `spendLimitEnabled` was last set to `true`. Empty if it has never been enabled.
+     * 
+     */
+    public String spendLimitEnabledOn() {
+        return this.spendLimitEnabledOn;
+    }
+    /**
+     * @return The tokens-per-minute rate limit for the virtual key. `0` if there is no limit.
+     * 
+     */
+    public Integer tpmLimit() {
+        return this.tpmLimit;
+    }
+    /**
      * @return The type of the resource.
      * 
      */
@@ -200,6 +274,12 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
         private String model;
         private String name;
         private String provider;
+        private Integer rpmLimit;
+        private String securityAction;
+        private Boolean securityEnabled;
+        private Boolean spendLimitEnabled;
+        private String spendLimitEnabledOn;
+        private Integer tpmLimit;
         private String type;
         private String updatedAt;
         private String userId;
@@ -217,6 +297,12 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
     	      this.model = defaults.model;
     	      this.name = defaults.name;
     	      this.provider = defaults.provider;
+    	      this.rpmLimit = defaults.rpmLimit;
+    	      this.securityAction = defaults.securityAction;
+    	      this.securityEnabled = defaults.securityEnabled;
+    	      this.spendLimitEnabled = defaults.spendLimitEnabled;
+    	      this.spendLimitEnabledOn = defaults.spendLimitEnabledOn;
+    	      this.tpmLimit = defaults.tpmLimit;
     	      this.type = defaults.type;
     	      this.updatedAt = defaults.updatedAt;
     	      this.userId = defaults.userId;
@@ -304,6 +390,54 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
             return this;
         }
         @CustomType.Setter
+        public Builder rpmLimit(Integer rpmLimit) {
+            if (rpmLimit == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "rpmLimit");
+            }
+            this.rpmLimit = rpmLimit;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder securityAction(String securityAction) {
+            if (securityAction == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "securityAction");
+            }
+            this.securityAction = securityAction;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder securityEnabled(Boolean securityEnabled) {
+            if (securityEnabled == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "securityEnabled");
+            }
+            this.securityEnabled = securityEnabled;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder spendLimitEnabled(Boolean spendLimitEnabled) {
+            if (spendLimitEnabled == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "spendLimitEnabled");
+            }
+            this.spendLimitEnabled = spendLimitEnabled;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder spendLimitEnabledOn(String spendLimitEnabledOn) {
+            if (spendLimitEnabledOn == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "spendLimitEnabledOn");
+            }
+            this.spendLimitEnabledOn = spendLimitEnabledOn;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder tpmLimit(Integer tpmLimit) {
+            if (tpmLimit == null) {
+              throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "tpmLimit");
+            }
+            this.tpmLimit = tpmLimit;
+            return this;
+        }
+        @CustomType.Setter
         public Builder type(String type) {
             if (type == null) {
               throw new MissingRequiredPropertyException("GetAiRuntimeControlVirtualKeysVirtualKey", "type");
@@ -347,6 +481,12 @@ public final class GetAiRuntimeControlVirtualKeysVirtualKey {
             _resultValue.model = model;
             _resultValue.name = name;
             _resultValue.provider = provider;
+            _resultValue.rpmLimit = rpmLimit;
+            _resultValue.securityAction = securityAction;
+            _resultValue.securityEnabled = securityEnabled;
+            _resultValue.spendLimitEnabled = spendLimitEnabled;
+            _resultValue.spendLimitEnabledOn = spendLimitEnabledOn;
+            _resultValue.tpmLimit = tpmLimit;
             _resultValue.type = type;
             _resultValue.updatedAt = updatedAt;
             _resultValue.userId = userId;

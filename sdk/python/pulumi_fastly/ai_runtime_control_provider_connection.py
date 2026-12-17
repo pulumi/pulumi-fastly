@@ -19,47 +19,57 @@ __all__ = ['AiRuntimeControlProviderConnectionArgs', 'AiRuntimeControlProviderCo
 @pulumi.input_type
 class AiRuntimeControlProviderConnectionArgs:
     def __init__(__self__, *,
-                 api_key: pulumi.Input[_builtins.str],
-                 base_url: pulumi.Input[_builtins.str],
                  models: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]],
-                 name: pulumi.Input[Optional[_builtins.str]] = None):
+                 api_key: pulumi.Input[Optional[_builtins.str]] = None,
+                 auth_type: pulumi.Input[Optional[_builtins.str]] = None,
+                 base_url: pulumi.Input[Optional[_builtins.str]] = None,
+                 customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
+                 name: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_number: pulumi.Input[Optional[_builtins.str]] = None,
+                 region: pulumi.Input[Optional[_builtins.str]] = None,
+                 service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+                 workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None):
         """
         The set of arguments for constructing a AiRuntimeControlProviderConnection resource.
 
-        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
-        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] models: The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
-        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] auth_type: How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        :param pulumi.Input[_builtins.str] customer_role_arn: The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] pool_id: The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_id: The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_number: The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] region: The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        :param pulumi.Input[_builtins.str] service_account_email: The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] workload_provider_id: The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
         """
-        pulumi.set(__self__, "api_key", api_key)
-        pulumi.set(__self__, "base_url", base_url)
         pulumi.set(__self__, "models", models)
+        if api_key is not None:
+            pulumi.set(__self__, "api_key", api_key)
+        if auth_type is not None:
+            pulumi.set(__self__, "auth_type", auth_type)
+        if base_url is not None:
+            pulumi.set(__self__, "base_url", base_url)
+        if customer_role_arn is not None:
+            pulumi.set(__self__, "customer_role_arn", customer_role_arn)
         if name is not None:
             pulumi.set(__self__, "name", name)
-
-    @_builtins.property
-    @pulumi.getter(name="apiKey")
-    def api_key(self) -> pulumi.Input[_builtins.str]:
-        """
-        The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
-        """
-        return pulumi.get(self, "api_key")
-
-    @api_key.setter
-    def api_key(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "api_key", value)
-
-    @_builtins.property
-    @pulumi.getter(name="baseUrl")
-    def base_url(self) -> pulumi.Input[_builtins.str]:
-        """
-        The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
-        """
-        return pulumi.get(self, "base_url")
-
-    @base_url.setter
-    def base_url(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "base_url", value)
+        if pool_id is not None:
+            pulumi.set(__self__, "pool_id", pool_id)
+        if project_id is not None:
+            pulumi.set(__self__, "project_id", project_id)
+        if project_number is not None:
+            pulumi.set(__self__, "project_number", project_number)
+        if region is not None:
+            pulumi.set(__self__, "region", region)
+        if service_account_email is not None:
+            pulumi.set(__self__, "service_account_email", service_account_email)
+        if workload_provider_id is not None:
+            pulumi.set(__self__, "workload_provider_id", workload_provider_id)
 
     @_builtins.property
     @pulumi.getter
@@ -74,59 +84,10 @@ class AiRuntimeControlProviderConnectionArgs:
         pulumi.set(self, "models", value)
 
     @_builtins.property
-    @pulumi.getter
-    def name(self) -> pulumi.Input[Optional[_builtins.str]]:
-        """
-        The display name of the provider connection. Changing this forces a new provider connection to be created.
-        """
-        return pulumi.get(self, "name")
-
-    @name.setter
-    def name(self, value: pulumi.Input[Optional[_builtins.str]]):
-        pulumi.set(self, "name", value)
-
-
-@pulumi.input_type
-class _AiRuntimeControlProviderConnectionState:
-    def __init__(__self__, *,
-                 api_key: pulumi.Input[Optional[_builtins.str]] = None,
-                 base_url: pulumi.Input[Optional[_builtins.str]] = None,
-                 created_at: pulumi.Input[Optional[_builtins.str]] = None,
-                 models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
-                 name: pulumi.Input[Optional[_builtins.str]] = None,
-                 secret_id: pulumi.Input[Optional[_builtins.str]] = None,
-                 updated_at: pulumi.Input[Optional[_builtins.str]] = None):
-        """
-        Input properties used for looking up and filtering AiRuntimeControlProviderConnection resources.
-
-        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
-        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
-        :param pulumi.Input[_builtins.str] created_at: Timestamp (UTC) of when the provider connection was created.
-        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] models: The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
-        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Changing this forces a new provider connection to be created.
-        :param pulumi.Input[_builtins.str] secret_id: An opaque identifier for the secret material backing this provider connection. Not the secret itself.
-        :param pulumi.Input[_builtins.str] updated_at: Timestamp (UTC) of when the provider connection was last updated.
-        """
-        if api_key is not None:
-            pulumi.set(__self__, "api_key", api_key)
-        if base_url is not None:
-            pulumi.set(__self__, "base_url", base_url)
-        if created_at is not None:
-            pulumi.set(__self__, "created_at", created_at)
-        if models is not None:
-            pulumi.set(__self__, "models", models)
-        if name is not None:
-            pulumi.set(__self__, "name", name)
-        if secret_id is not None:
-            pulumi.set(__self__, "secret_id", secret_id)
-        if updated_at is not None:
-            pulumi.set(__self__, "updated_at", updated_at)
-
-    @_builtins.property
     @pulumi.getter(name="apiKey")
     def api_key(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+        The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         """
         return pulumi.get(self, "api_key")
 
@@ -135,10 +96,223 @@ class _AiRuntimeControlProviderConnectionState:
         pulumi.set(self, "api_key", value)
 
     @_builtins.property
+    @pulumi.getter(name="authType")
+    def auth_type(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        """
+        return pulumi.get(self, "auth_type")
+
+    @auth_type.setter
+    def auth_type(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "auth_type", value)
+
+    @_builtins.property
     @pulumi.getter(name="baseUrl")
     def base_url(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        """
+        return pulumi.get(self, "base_url")
+
+    @base_url.setter
+    def base_url(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "base_url", value)
+
+    @_builtins.property
+    @pulumi.getter(name="customerRoleArn")
+    def customer_role_arn(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "customer_role_arn")
+
+    @customer_role_arn.setter
+    def customer_role_arn(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "customer_role_arn", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def name(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
+        """
+        return pulumi.get(self, "name")
+
+    @name.setter
+    def name(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "name", value)
+
+    @_builtins.property
+    @pulumi.getter(name="poolId")
+    def pool_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "pool_id")
+
+    @pool_id.setter
+    def pool_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "pool_id", value)
+
+    @_builtins.property
+    @pulumi.getter(name="projectId")
+    def project_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_id")
+
+    @project_id.setter
+    def project_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "project_id", value)
+
+    @_builtins.property
+    @pulumi.getter(name="projectNumber")
+    def project_number(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_number")
+
+    @project_number.setter
+    def project_number(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "project_number", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def region(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        """
+        return pulumi.get(self, "region")
+
+    @region.setter
+    def region(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "region", value)
+
+    @_builtins.property
+    @pulumi.getter(name="serviceAccountEmail")
+    def service_account_email(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "service_account_email")
+
+    @service_account_email.setter
+    def service_account_email(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "service_account_email", value)
+
+    @_builtins.property
+    @pulumi.getter(name="workloadProviderId")
+    def workload_provider_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "workload_provider_id")
+
+    @workload_provider_id.setter
+    def workload_provider_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "workload_provider_id", value)
+
+
+@pulumi.input_type
+class _AiRuntimeControlProviderConnectionState:
+    def __init__(__self__, *,
+                 api_key: pulumi.Input[Optional[_builtins.str]] = None,
+                 auth_type: pulumi.Input[Optional[_builtins.str]] = None,
+                 base_url: pulumi.Input[Optional[_builtins.str]] = None,
+                 created_at: pulumi.Input[Optional[_builtins.str]] = None,
+                 customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
+                 models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 name: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_number: pulumi.Input[Optional[_builtins.str]] = None,
+                 region: pulumi.Input[Optional[_builtins.str]] = None,
+                 secret_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+                 updated_at: pulumi.Input[Optional[_builtins.str]] = None,
+                 workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        Input properties used for looking up and filtering AiRuntimeControlProviderConnection resources.
+
+        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] auth_type: How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        :param pulumi.Input[_builtins.str] created_at: Timestamp (UTC) of when the provider connection was created.
+        :param pulumi.Input[_builtins.str] customer_role_arn: The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] models: The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
+        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] pool_id: The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_id: The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_number: The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] region: The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        :param pulumi.Input[_builtins.str] secret_id: An opaque identifier for the secret material backing this provider connection. Not the secret itself.
+        :param pulumi.Input[_builtins.str] service_account_email: The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] updated_at: Timestamp (UTC) of when the provider connection was last updated.
+        :param pulumi.Input[_builtins.str] workload_provider_id: The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        if api_key is not None:
+            pulumi.set(__self__, "api_key", api_key)
+        if auth_type is not None:
+            pulumi.set(__self__, "auth_type", auth_type)
+        if base_url is not None:
+            pulumi.set(__self__, "base_url", base_url)
+        if created_at is not None:
+            pulumi.set(__self__, "created_at", created_at)
+        if customer_role_arn is not None:
+            pulumi.set(__self__, "customer_role_arn", customer_role_arn)
+        if models is not None:
+            pulumi.set(__self__, "models", models)
+        if name is not None:
+            pulumi.set(__self__, "name", name)
+        if pool_id is not None:
+            pulumi.set(__self__, "pool_id", pool_id)
+        if project_id is not None:
+            pulumi.set(__self__, "project_id", project_id)
+        if project_number is not None:
+            pulumi.set(__self__, "project_number", project_number)
+        if region is not None:
+            pulumi.set(__self__, "region", region)
+        if secret_id is not None:
+            pulumi.set(__self__, "secret_id", secret_id)
+        if service_account_email is not None:
+            pulumi.set(__self__, "service_account_email", service_account_email)
+        if updated_at is not None:
+            pulumi.set(__self__, "updated_at", updated_at)
+        if workload_provider_id is not None:
+            pulumi.set(__self__, "workload_provider_id", workload_provider_id)
+
+    @_builtins.property
+    @pulumi.getter(name="apiKey")
+    def api_key(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "api_key")
+
+    @api_key.setter
+    def api_key(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_key", value)
+
+    @_builtins.property
+    @pulumi.getter(name="authType")
+    def auth_type(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        """
+        return pulumi.get(self, "auth_type")
+
+    @auth_type.setter
+    def auth_type(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "auth_type", value)
+
+    @_builtins.property
+    @pulumi.getter(name="baseUrl")
+    def base_url(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         """
         return pulumi.get(self, "base_url")
 
@@ -159,6 +333,18 @@ class _AiRuntimeControlProviderConnectionState:
         pulumi.set(self, "created_at", value)
 
     @_builtins.property
+    @pulumi.getter(name="customerRoleArn")
+    def customer_role_arn(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "customer_role_arn")
+
+    @customer_role_arn.setter
+    def customer_role_arn(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "customer_role_arn", value)
+
+    @_builtins.property
     @pulumi.getter
     def models(self) -> pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]]:
         """
@@ -174,13 +360,61 @@ class _AiRuntimeControlProviderConnectionState:
     @pulumi.getter
     def name(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        The display name of the provider connection. Changing this forces a new provider connection to be created.
+        The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
         """
         return pulumi.get(self, "name")
 
     @name.setter
     def name(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "name", value)
+
+    @_builtins.property
+    @pulumi.getter(name="poolId")
+    def pool_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "pool_id")
+
+    @pool_id.setter
+    def pool_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "pool_id", value)
+
+    @_builtins.property
+    @pulumi.getter(name="projectId")
+    def project_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_id")
+
+    @project_id.setter
+    def project_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "project_id", value)
+
+    @_builtins.property
+    @pulumi.getter(name="projectNumber")
+    def project_number(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_number")
+
+    @project_number.setter
+    def project_number(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "project_number", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def region(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        """
+        return pulumi.get(self, "region")
+
+    @region.setter
+    def region(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "region", value)
 
     @_builtins.property
     @pulumi.getter(name="secretId")
@@ -195,6 +429,18 @@ class _AiRuntimeControlProviderConnectionState:
         pulumi.set(self, "secret_id", value)
 
     @_builtins.property
+    @pulumi.getter(name="serviceAccountEmail")
+    def service_account_email(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "service_account_email")
+
+    @service_account_email.setter
+    def service_account_email(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "service_account_email", value)
+
+    @_builtins.property
     @pulumi.getter(name="updatedAt")
     def updated_at(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
@@ -206,6 +452,18 @@ class _AiRuntimeControlProviderConnectionState:
     def updated_at(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "updated_at", value)
 
+    @_builtins.property
+    @pulumi.getter(name="workloadProviderId")
+    def workload_provider_id(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "workload_provider_id")
+
+    @workload_provider_id.setter
+    def workload_provider_id(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "workload_provider_id", value)
+
 
 @pulumi.type_token("fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection")
 class AiRuntimeControlProviderConnection(pulumi.CustomResource):
@@ -214,9 +472,17 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  api_key: pulumi.Input[Optional[_builtins.str]] = None,
+                 auth_type: pulumi.Input[Optional[_builtins.str]] = None,
                  base_url: pulumi.Input[Optional[_builtins.str]] = None,
+                 customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
                  models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_number: pulumi.Input[Optional[_builtins.str]] = None,
+                 region: pulumi.Input[Optional[_builtins.str]] = None,
+                 service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+                 workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         """
         Provides a Fastly AI Runtime Control provider connection, which supplies the
@@ -224,16 +490,17 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         with the set of models the connection is allowed to use. Each customer account is
         limited to 25 provider connections.
 
-        > **Note:** A provider connection cannot be deleted while it is still referenced
-        by a virtual key's failover policy.
+        > **Note:** Deleting a provider connection removes it from any virtual key
+        failover policies that reference it.
 
-        > **Note:** The API never returns the provider's `api_key`, so its value cannot
-        be reconciled against the remote state. Terraform will only update it when the
-        configured value changes.
+        > **Note:** The API never returns the connection's credentials (`api_key`, or the
+        IAM fields such as `customer_role_arn` and `pool_id`), so their values cannot be
+        reconciled against the remote state. Terraform will only update them when the
+        configured values change.
 
         ## Example Usage
 
-        Basic usage:
+        Basic usage, authenticating with the provider's API key:
 
         ```python
         import pulumi
@@ -249,6 +516,38 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
             ])
         ```
 
+        Amazon Bedrock, authenticating with an IAM role in your AWS account:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        bedrock = fastly.AiRuntimeControlProviderConnection("bedrock",
+            name="bedrock",
+            auth_type="aws-iam",
+            region="us-east-1",
+            customer_role_arn="arn:aws:iam::123456789012:role/FastlyBedrockAccess",
+            models=["anthropic.claude-sonnet-4-20250514-v1:0"])
+        ```
+
+        Google Vertex AI, authenticating with workload identity federation:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        vertex = fastly.AiRuntimeControlProviderConnection("vertex",
+            name="vertex",
+            auth_type="gcp-iam",
+            region="us-central1",
+            pool_id="fastly-pool",
+            workload_provider_id="fastly-provider",
+            service_account_email="arc@example-project.iam.gserviceaccount.com",
+            project_id="example-project",
+            project_number="123456789012",
+            models=["claude-sonnet-4@20250514"])
+        ```
+
         ## Import
 
         Fastly AI Runtime Control provider connections can be imported using their ID, e.g.
@@ -257,15 +556,23 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         $ pulumi import fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection demo xxxxxxxxxxxxxxxxxxxx
         ```
 
-        Note that `api_key` cannot be imported, since the API does not return it.
+        Note that credentials cannot be imported, since the API does not return them.
 
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
-        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] auth_type: How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        :param pulumi.Input[_builtins.str] customer_role_arn: The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] models: The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
-        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] pool_id: The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_id: The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_number: The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] region: The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        :param pulumi.Input[_builtins.str] service_account_email: The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] workload_provider_id: The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
         """
         ...
     @overload
@@ -279,16 +586,17 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         with the set of models the connection is allowed to use. Each customer account is
         limited to 25 provider connections.
 
-        > **Note:** A provider connection cannot be deleted while it is still referenced
-        by a virtual key's failover policy.
+        > **Note:** Deleting a provider connection removes it from any virtual key
+        failover policies that reference it.
 
-        > **Note:** The API never returns the provider's `api_key`, so its value cannot
-        be reconciled against the remote state. Terraform will only update it when the
-        configured value changes.
+        > **Note:** The API never returns the connection's credentials (`api_key`, or the
+        IAM fields such as `customer_role_arn` and `pool_id`), so their values cannot be
+        reconciled against the remote state. Terraform will only update them when the
+        configured values change.
 
         ## Example Usage
 
-        Basic usage:
+        Basic usage, authenticating with the provider's API key:
 
         ```python
         import pulumi
@@ -304,6 +612,38 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
             ])
         ```
 
+        Amazon Bedrock, authenticating with an IAM role in your AWS account:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        bedrock = fastly.AiRuntimeControlProviderConnection("bedrock",
+            name="bedrock",
+            auth_type="aws-iam",
+            region="us-east-1",
+            customer_role_arn="arn:aws:iam::123456789012:role/FastlyBedrockAccess",
+            models=["anthropic.claude-sonnet-4-20250514-v1:0"])
+        ```
+
+        Google Vertex AI, authenticating with workload identity federation:
+
+        ```python
+        import pulumi
+        import pulumi_fastly as fastly
+
+        vertex = fastly.AiRuntimeControlProviderConnection("vertex",
+            name="vertex",
+            auth_type="gcp-iam",
+            region="us-central1",
+            pool_id="fastly-pool",
+            workload_provider_id="fastly-provider",
+            service_account_email="arc@example-project.iam.gserviceaccount.com",
+            project_id="example-project",
+            project_number="123456789012",
+            models=["claude-sonnet-4@20250514"])
+        ```
+
         ## Import
 
         Fastly AI Runtime Control provider connections can be imported using their ID, e.g.
@@ -312,7 +652,7 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         $ pulumi import fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection demo xxxxxxxxxxxxxxxxxxxx
         ```
 
-        Note that `api_key` cannot be imported, since the API does not return it.
+        Note that credentials cannot be imported, since the API does not return them.
 
 
         :param str resource_name: The name of the resource.
@@ -331,9 +671,17 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  api_key: pulumi.Input[Optional[_builtins.str]] = None,
+                 auth_type: pulumi.Input[Optional[_builtins.str]] = None,
                  base_url: pulumi.Input[Optional[_builtins.str]] = None,
+                 customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
                  models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_id: pulumi.Input[Optional[_builtins.str]] = None,
+                 project_number: pulumi.Input[Optional[_builtins.str]] = None,
+                 region: pulumi.Input[Optional[_builtins.str]] = None,
+                 service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+                 workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         opts = pulumi.ResourceOptions.merge(_utilities.get_resource_opts_defaults(), opts)
         if not isinstance(opts, pulumi.ResourceOptions):
@@ -343,16 +691,20 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
             __props__ = AiRuntimeControlProviderConnectionArgs.__new__(AiRuntimeControlProviderConnectionArgs)
 
-            if api_key is None and not opts.urn:
-                raise TypeError("Missing required property 'api_key'")
             __props__.__dict__["api_key"] = None if api_key is None else pulumi.Output.secret(api_key)
-            if base_url is None and not opts.urn:
-                raise TypeError("Missing required property 'base_url'")
+            __props__.__dict__["auth_type"] = auth_type
             __props__.__dict__["base_url"] = base_url
+            __props__.__dict__["customer_role_arn"] = customer_role_arn
             if models is None and not opts.urn:
                 raise TypeError("Missing required property 'models'")
             __props__.__dict__["models"] = models
             __props__.__dict__["name"] = name
+            __props__.__dict__["pool_id"] = pool_id
+            __props__.__dict__["project_id"] = project_id
+            __props__.__dict__["project_number"] = project_number
+            __props__.__dict__["region"] = region
+            __props__.__dict__["service_account_email"] = service_account_email
+            __props__.__dict__["workload_provider_id"] = workload_provider_id
             __props__.__dict__["created_at"] = None
             __props__.__dict__["secret_id"] = None
             __props__.__dict__["updated_at"] = None
@@ -369,12 +721,20 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
             id: pulumi.Input[str],
             opts: Optional[pulumi.ResourceOptions] = None,
             api_key: pulumi.Input[Optional[_builtins.str]] = None,
+            auth_type: pulumi.Input[Optional[_builtins.str]] = None,
             base_url: pulumi.Input[Optional[_builtins.str]] = None,
             created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
             models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
             name: pulumi.Input[Optional[_builtins.str]] = None,
+            pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+            project_id: pulumi.Input[Optional[_builtins.str]] = None,
+            project_number: pulumi.Input[Optional[_builtins.str]] = None,
+            region: pulumi.Input[Optional[_builtins.str]] = None,
             secret_id: pulumi.Input[Optional[_builtins.str]] = None,
-            updated_at: pulumi.Input[Optional[_builtins.str]] = None) -> 'AiRuntimeControlProviderConnection':
+            service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+            updated_at: pulumi.Input[Optional[_builtins.str]] = None,
+            workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None) -> 'AiRuntimeControlProviderConnection':
         """
         Get an existing AiRuntimeControlProviderConnection resource's state with the given name, id, and optional extra
         properties used to qualify the lookup.
@@ -382,60 +742,100 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         :param str resource_name: The unique name of the resulting resource.
         :param pulumi.Input[str] id: The unique provider ID of the resource to lookup.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
-        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        :param pulumi.Input[_builtins.str] api_key: The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] auth_type: How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] base_url: The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         :param pulumi.Input[_builtins.str] created_at: Timestamp (UTC) of when the provider connection was created.
+        :param pulumi.Input[_builtins.str] customer_role_arn: The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] models: The set of AI model identifiers this provider connection is allowed to use, e.g. `["gpt-4o", "gpt-4o-mini"]`.
-        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] name: The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
+        :param pulumi.Input[_builtins.str] pool_id: The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_id: The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] project_number: The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        :param pulumi.Input[_builtins.str] region: The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
         :param pulumi.Input[_builtins.str] secret_id: An opaque identifier for the secret material backing this provider connection. Not the secret itself.
+        :param pulumi.Input[_builtins.str] service_account_email: The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         :param pulumi.Input[_builtins.str] updated_at: Timestamp (UTC) of when the provider connection was last updated.
+        :param pulumi.Input[_builtins.str] workload_provider_id: The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
         """
         opts = pulumi.ResourceOptions.merge(opts, pulumi.ResourceOptions(id=id))
 
         __props__ = _AiRuntimeControlProviderConnectionState.__new__(_AiRuntimeControlProviderConnectionState)
 
         __props__.__dict__["api_key"] = api_key
+        __props__.__dict__["auth_type"] = auth_type
         __props__.__dict__["base_url"] = base_url
         __props__.__dict__["created_at"] = created_at
+        __props__.__dict__["customer_role_arn"] = customer_role_arn
         __props__.__dict__["models"] = models
         __props__.__dict__["name"] = name
+        __props__.__dict__["pool_id"] = pool_id
+        __props__.__dict__["project_id"] = project_id
+        __props__.__dict__["project_number"] = project_number
+        __props__.__dict__["region"] = region
         __props__.__dict__["secret_id"] = secret_id
+        __props__.__dict__["service_account_email"] = service_account_email
         __props__.__dict__["updated_at"] = updated_at
+        __props__.__dict__["workload_provider_id"] = workload_provider_id
         return AiRuntimeControlProviderConnection(resource_name, opts=opts, __props__=__props__)
 
     @staticmethod
     def exists(id: pulumi.Input[str],
             opts: Optional[pulumi.ResourceOptions] = None,
             api_key: pulumi.Input[Optional[_builtins.str]] = None,
+            auth_type: pulumi.Input[Optional[_builtins.str]] = None,
             base_url: pulumi.Input[Optional[_builtins.str]] = None,
             created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            customer_role_arn: pulumi.Input[Optional[_builtins.str]] = None,
             models: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
             name: pulumi.Input[Optional[_builtins.str]] = None,
+            pool_id: pulumi.Input[Optional[_builtins.str]] = None,
+            project_id: pulumi.Input[Optional[_builtins.str]] = None,
+            project_number: pulumi.Input[Optional[_builtins.str]] = None,
+            region: pulumi.Input[Optional[_builtins.str]] = None,
             secret_id: pulumi.Input[Optional[_builtins.str]] = None,
-            updated_at: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+            service_account_email: pulumi.Input[Optional[_builtins.str]] = None,
+            updated_at: pulumi.Input[Optional[_builtins.str]] = None,
+            workload_provider_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
         __props__: dict = {}
         __props__["apiKey"] = api_key
+        __props__["authType"] = auth_type
         __props__["baseUrl"] = base_url
         __props__["createdAt"] = created_at
+        __props__["customerRoleArn"] = customer_role_arn
         __props__["models"] = models
         __props__["name"] = name
+        __props__["poolId"] = pool_id
+        __props__["projectId"] = project_id
+        __props__["projectNumber"] = project_number
+        __props__["region"] = region
         __props__["secretId"] = secret_id
+        __props__["serviceAccountEmail"] = service_account_email
         __props__["updatedAt"] = updated_at
+        __props__["workloadProviderId"] = workload_provider_id
         return pulumi.runtime.exists_resource(None, 'fastly:index/aiRuntimeControlProviderConnection:AiRuntimeControlProviderConnection', id, __props__, opts or pulumi.ResourceOptions())
 
     @_builtins.property
     @pulumi.getter(name="apiKey")
-    def api_key(self) -> pulumi.Output[_builtins.str]:
+    def api_key(self) -> pulumi.Output[Optional[_builtins.str]]:
         """
-        The provider's secret API key. Never returned by the API, so it cannot be reconciled with the remote state.
+        The provider's secret API key. Required when `auth_type` is `api-key`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
         """
         return pulumi.get(self, "api_key")
 
     @_builtins.property
-    @pulumi.getter(name="baseUrl")
-    def base_url(self) -> pulumi.Output[_builtins.str]:
+    @pulumi.getter(name="authType")
+    def auth_type(self) -> pulumi.Output[Optional[_builtins.str]]:
         """
-        The base URL of the provider's API, e.g. `https://api.openai.com`. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
+        How AI Runtime Control authenticates with the provider. One of `api-key`, `aws-iam`, or `gcp-iam`. Default `api-key`. `api-key` authenticates with the provider's API key, `aws-iam` assumes an IAM role in your AWS account to call Amazon Bedrock, and `gcp-iam` uses workload identity federation to call Google Vertex AI. Changing this forces a new provider connection to be created.
+        """
+        return pulumi.get(self, "auth_type")
+
+    @_builtins.property
+    @pulumi.getter(name="baseUrl")
+    def base_url(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The base URL of the provider's API, e.g. `https://api.openai.com`. Required when `auth_type` is `api-key`, and not allowed otherwise. Must be an absolute http or https URL, and must not include a `/v1` suffix, which the API appends automatically. Trailing slashes are stripped.
         """
         return pulumi.get(self, "base_url")
 
@@ -446,6 +846,14 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         Timestamp (UTC) of when the provider connection was created.
         """
         return pulumi.get(self, "created_at")
+
+    @_builtins.property
+    @pulumi.getter(name="customerRoleArn")
+    def customer_role_arn(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The ARN of the IAM role in your AWS account that AI Runtime Control assumes to call Amazon Bedrock. Required when `auth_type` is `aws-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "customer_role_arn")
 
     @_builtins.property
     @pulumi.getter
@@ -459,9 +867,41 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
     @pulumi.getter
     def name(self) -> pulumi.Output[_builtins.str]:
         """
-        The display name of the provider connection. Changing this forces a new provider connection to be created.
+        The display name of the provider connection. Must be `bedrock` when `auth_type` is `aws-iam`, and `vertex` when `auth_type` is `gcp-iam`. Changing this forces a new provider connection to be created.
         """
         return pulumi.get(self, "name")
+
+    @_builtins.property
+    @pulumi.getter(name="poolId")
+    def pool_id(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity pool ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "pool_id")
+
+    @_builtins.property
+    @pulumi.getter(name="projectId")
+    def project_id(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The Google Cloud project ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_id")
+
+    @_builtins.property
+    @pulumi.getter(name="projectNumber")
+    def project_number(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The Google Cloud project number. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "project_number")
+
+    @_builtins.property
+    @pulumi.getter
+    def region(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The cloud region API requests are sent to, e.g. `us-east-1` for Amazon Bedrock or `us-central1` for Google Vertex AI. Required when `auth_type` is `aws-iam` or `gcp-iam`, and not allowed otherwise.
+        """
+        return pulumi.get(self, "region")
 
     @_builtins.property
     @pulumi.getter(name="secretId")
@@ -472,10 +912,26 @@ class AiRuntimeControlProviderConnection(pulumi.CustomResource):
         return pulumi.get(self, "secret_id")
 
     @_builtins.property
+    @pulumi.getter(name="serviceAccountEmail")
+    def service_account_email(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The email of the Google Cloud service account to impersonate. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "service_account_email")
+
+    @_builtins.property
     @pulumi.getter(name="updatedAt")
     def updated_at(self) -> pulumi.Output[_builtins.str]:
         """
         Timestamp (UTC) of when the provider connection was last updated.
         """
         return pulumi.get(self, "updated_at")
+
+    @_builtins.property
+    @pulumi.getter(name="workloadProviderId")
+    def workload_provider_id(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The Google Cloud workload identity provider ID. Required when `auth_type` is `gcp-iam`, and not allowed otherwise. Must be 4 to 32 lowercase letters, digits, or hyphens, starting with a letter. Never returned by the API, so it cannot be reconciled with the remote state.
+        """
+        return pulumi.get(self, "workload_provider_id")
 

@@ -5,6 +5,13 @@ import * as pulumi from "@pulumi/pulumi";
 import * as inputs from "../types/input";
 import * as outputs from "../types/output";
 
+export interface AiRuntimeControlVirtualKeyFailoverPolicyTarget {
+    /**
+     * The ID of the provider connection.
+     */
+    providerConnectionId: pulumi.Input<string>;
+}
+
 export interface AlertDimensions {
     /**
      * Names of a subset of domains that the alert monitors, or empty array `[]` to monitor all domains.

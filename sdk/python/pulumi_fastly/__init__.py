@@ -8,6 +8,7 @@ import typing
 # Export this package's modules as members:
 from .ai_runtime_control_provider_connection import *
 from .ai_runtime_control_virtual_key import *
+from .ai_runtime_control_virtual_key_failover_policy import *
 from .alert import *
 from .api_security_operation import *
 from .api_security_operation_tag import *
@@ -148,6 +149,14 @@ _utilities.register(
   "fqn": "pulumi_fastly",
   "classes": {
    "fastly:index/aiRuntimeControlVirtualKey:AiRuntimeControlVirtualKey": "AiRuntimeControlVirtualKey"
+  }
+ },
+ {
+  "pkg": "fastly",
+  "mod": "index/aiRuntimeControlVirtualKeyFailoverPolicy",
+  "fqn": "pulumi_fastly",
+  "classes": {
+   "fastly:index/aiRuntimeControlVirtualKeyFailoverPolicy:AiRuntimeControlVirtualKeyFailoverPolicy": "AiRuntimeControlVirtualKeyFailoverPolicy"
   }
  },
  {

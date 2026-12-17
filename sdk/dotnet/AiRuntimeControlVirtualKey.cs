@@ -17,6 +17,8 @@ namespace Pulumi.Fastly
     /// &gt; **Note:** Deleting a virtual key also deletes any security configuration
     /// associated with the key.
     /// 
+    /// &gt; **Note:** Clearing `ExpiresAt` forces a new virtual key to be created.
+    /// 
     /// ## Example Usage
     /// 
     /// Basic usage:
@@ -32,9 +34,32 @@ namespace Pulumi.Fastly
     ///     var demo = new Fastly.AiRuntimeControlVirtualKey("demo", new()
     ///     {
     ///         Name = "prod website chatbot",
-    ///         Model = "claude-sonnet-4-20250514",
     ///         ProviderName = "Anthropic",
     ///         ExpiresAt = "2026-08-05T17:13:36Z",
+    ///     });
+    /// 
+    /// });
+    /// ```
+    /// 
+    /// With AI Firewall and rate limits:
+    /// 
+    /// ```csharp
+    /// using System.Collections.Generic;
+    /// using System.Linq;
+    /// using Pulumi;
+    /// using Fastly = Pulumi.Fastly;
+    /// 
+    /// return await Deployment.RunAsync(() =&gt; 
+    /// {
+    ///     var demo = new Fastly.AiRuntimeControlVirtualKey("demo", new()
+    ///     {
+    ///         Name = "prod website chatbot",
+    ///         ProviderName = "Anthropic",
+    ///         SecurityEnabled = true,
+    ///         SecurityAction = "block",
+    ///         RpmLimit = 60,
+    ///         TpmLimit = 100000,
+    ///         SpendLimitEnabled = true,
     ///     });
     /// 
     /// });
@@ -72,7 +97,7 @@ namespace Pulumi.Fastly
         public Output<string> CreatedBy { get; private set; } = null!;
 
         /// <summary>
-        /// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        /// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         /// </summary>
         [Output("expiresAt")]
         public Output<string?> ExpiresAt { get; private set; } = null!;
@@ -100,6 +125,42 @@ namespace Pulumi.Fastly
         /// </summary>
         [Output("providerName")]
         public Output<string> ProviderName { get; private set; } = null!;
+
+        /// <summary>
+        /// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Output("rpmLimit")]
+        public Output<int?> RpmLimit { get; private set; } = null!;
+
+        /// <summary>
+        /// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `Log`, `Block`, or `Replace`.
+        /// </summary>
+        [Output("securityAction")]
+        public Output<string> SecurityAction { get; private set; } = null!;
+
+        /// <summary>
+        /// Whether AI Firewall is enabled for requests made with this virtual key.
+        /// </summary>
+        [Output("securityEnabled")]
+        public Output<bool> SecurityEnabled { get; private set; } = null!;
+
+        /// <summary>
+        /// Whether spend tracking is enabled for this virtual key. Default `False`.
+        /// </summary>
+        [Output("spendLimitEnabled")]
+        public Output<bool?> SpendLimitEnabled { get; private set; } = null!;
+
+        /// <summary>
+        /// Timestamp (UTC) of when `SpendLimitEnabled` was last set to `True`. Not cleared when the spend limit is later disabled.
+        /// </summary>
+        [Output("spendLimitEnabledOn")]
+        public Output<string> SpendLimitEnabledOn { get; private set; } = null!;
+
+        /// <summary>
+        /// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Output("tpmLimit")]
+        public Output<int?> TpmLimit { get; private set; } = null!;
 
         /// <summary>
         /// The type of the resource.
@@ -170,7 +231,7 @@ namespace Pulumi.Fastly
     public sealed class AiRuntimeControlVirtualKeyArgs : global::Pulumi.ResourceArgs
     {
         /// <summary>
-        /// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        /// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         /// </summary>
         [Input("expiresAt")]
         public Input<string>? ExpiresAt { get; set; }
@@ -178,8 +239,8 @@ namespace Pulumi.Fastly
         /// <summary>
         /// The AI model identifier, e.g. `claude-sonnet-4-20250514`.
         /// </summary>
-        [Input("model", required: true)]
-        public Input<string> Model { get; set; } = null!;
+        [Input("model")]
+        public Input<string>? Model { get; set; }
 
         /// <summary>
         /// The display name of the virtual key.
@@ -192,6 +253,36 @@ namespace Pulumi.Fastly
         /// </summary>
         [Input("providerName", required: true)]
         public Input<string> ProviderName { get; set; } = null!;
+
+        /// <summary>
+        /// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Input("rpmLimit")]
+        public Input<int>? RpmLimit { get; set; }
+
+        /// <summary>
+        /// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `Log`, `Block`, or `Replace`.
+        /// </summary>
+        [Input("securityAction")]
+        public Input<string>? SecurityAction { get; set; }
+
+        /// <summary>
+        /// Whether AI Firewall is enabled for requests made with this virtual key.
+        /// </summary>
+        [Input("securityEnabled")]
+        public Input<bool>? SecurityEnabled { get; set; }
+
+        /// <summary>
+        /// Whether spend tracking is enabled for this virtual key. Default `False`.
+        /// </summary>
+        [Input("spendLimitEnabled")]
+        public Input<bool>? SpendLimitEnabled { get; set; }
+
+        /// <summary>
+        /// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Input("tpmLimit")]
+        public Input<int>? TpmLimit { get; set; }
 
         public AiRuntimeControlVirtualKeyArgs()
         {
@@ -230,7 +321,7 @@ namespace Pulumi.Fastly
         public Input<string>? CreatedBy { get; set; }
 
         /// <summary>
-        /// The date and time the virtual key expires, in RFC 3339 format. Once set, this value cannot be unset, only changed.
+        /// The date and time the virtual key expires, in RFC 3339 format. Clearing this forces a new virtual key to be created.
         /// </summary>
         [Input("expiresAt")]
         public Input<string>? ExpiresAt { get; set; }
@@ -258,6 +349,42 @@ namespace Pulumi.Fastly
         /// </summary>
         [Input("providerName")]
         public Input<string>? ProviderName { get; set; }
+
+        /// <summary>
+        /// The requests-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Input("rpmLimit")]
+        public Input<int>? RpmLimit { get; set; }
+
+        /// <summary>
+        /// The action AI Firewall takes when it detects a violation on a request made with this virtual key. One of `Log`, `Block`, or `Replace`.
+        /// </summary>
+        [Input("securityAction")]
+        public Input<string>? SecurityAction { get; set; }
+
+        /// <summary>
+        /// Whether AI Firewall is enabled for requests made with this virtual key.
+        /// </summary>
+        [Input("securityEnabled")]
+        public Input<bool>? SecurityEnabled { get; set; }
+
+        /// <summary>
+        /// Whether spend tracking is enabled for this virtual key. Default `False`.
+        /// </summary>
+        [Input("spendLimitEnabled")]
+        public Input<bool>? SpendLimitEnabled { get; set; }
+
+        /// <summary>
+        /// Timestamp (UTC) of when `SpendLimitEnabled` was last set to `True`. Not cleared when the spend limit is later disabled.
+        /// </summary>
+        [Input("spendLimitEnabledOn")]
+        public Input<string>? SpendLimitEnabledOn { get; set; }
+
+        /// <summary>
+        /// The tokens-per-minute rate limit for this virtual key. Omit for no limit.
+        /// </summary>
+        [Input("tpmLimit")]
+        public Input<int>? TpmLimit { get; set; }
 
         /// <summary>
         /// The type of the resource.
