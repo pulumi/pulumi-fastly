@@ -101,7 +101,7 @@ def get_tsig_keys(total: Optional[_builtins.int] = None,
         id=pulumi.get(__ret__, 'id'),
         keys=pulumi.get(__ret__, 'keys'),
         total=pulumi.get(__ret__, 'total'))
-def get_tsig_keys_output(total: pulumi.Input[Optional[Optional[_builtins.int]]] = None,
+def get_tsig_keys_output(total: pulumi.Input[Optional[_builtins.int]] = None,
                          opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetTsigKeysResult]:
     """
     Use this data source to get a list of Fastly TSIG Keys.

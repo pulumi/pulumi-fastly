@@ -239,12 +239,12 @@ def get_audit_log_event_mapping(id: Optional[_builtins.str] = None,
         scope_ids=pulumi.get(__ret__, 'scope_ids'),
         scope_type=pulumi.get(__ret__, 'scope_type'),
         updated_at=pulumi.get(__ret__, 'updated_at'))
-def get_audit_log_event_mapping_output(id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                       integration_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                       mapping_status: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                       name: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                       scope_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                       scope_type: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_audit_log_event_mapping_output(id: pulumi.Input[Optional[_builtins.str]] = None,
+                                       integration_id: pulumi.Input[Optional[_builtins.str]] = None,
+                                       mapping_status: pulumi.Input[Optional[_builtins.str]] = None,
+                                       name: pulumi.Input[Optional[_builtins.str]] = None,
+                                       scope_id: pulumi.Input[Optional[_builtins.str]] = None,
+                                       scope_type: pulumi.Input[Optional[_builtins.str]] = None,
                                        opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetAuditLogEventMappingResult]:
     """
     Use this data source to get information about an existing Audit Log Event

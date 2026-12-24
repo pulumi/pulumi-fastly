@@ -121,7 +121,7 @@ def get_bot_management_bots(category_id: Optional[_builtins.str] = None,
         category_id=pulumi.get(__ret__, 'category_id'),
         id=pulumi.get(__ret__, 'id'),
         workspace_id=pulumi.get(__ret__, 'workspace_id'))
-def get_bot_management_bots_output(category_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_bot_management_bots_output(category_id: pulumi.Input[Optional[_builtins.str]] = None,
                                    workspace_id: pulumi.Input[Optional[_builtins.str]] = None,
                                    opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetBotManagementBotsResult]:
     """

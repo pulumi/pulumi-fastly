@@ -187,8 +187,8 @@ def get_bot_management_workspace(service_id: Optional[_builtins.str] = None,
         services=pulumi.get(__ret__, 'services'),
         updated_at=pulumi.get(__ret__, 'updated_at'),
         workspace_id=pulumi.get(__ret__, 'workspace_id'))
-def get_bot_management_workspace_output(service_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                        workspace_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_bot_management_workspace_output(service_id: pulumi.Input[Optional[_builtins.str]] = None,
+                                        workspace_id: pulumi.Input[Optional[_builtins.str]] = None,
                                         opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetBotManagementWorkspaceResult]:
     """
     Use this data source to look up a [Fastly Bot Management workspace](https://www.fastly.com/documentation/reference/api/bot-management/), either by the ID of a service attached to it or by its workspace ID. Exactly one of `service_id` or `workspace_id` must be set.

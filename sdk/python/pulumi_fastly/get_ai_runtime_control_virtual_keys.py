@@ -171,10 +171,10 @@ def get_ai_runtime_control_virtual_keys(include_deleted: Optional[_builtins.bool
         search=pulumi.get(__ret__, 'search'),
         total=pulumi.get(__ret__, 'total'),
         virtual_keys=pulumi.get(__ret__, 'virtual_keys'))
-def get_ai_runtime_control_virtual_keys_output(include_deleted: pulumi.Input[Optional[Optional[_builtins.bool]]] = None,
-                                               model: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                               provider_name: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-                                               search: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_ai_runtime_control_virtual_keys_output(include_deleted: pulumi.Input[Optional[_builtins.bool]] = None,
+                                               model: pulumi.Input[Optional[_builtins.str]] = None,
+                                               provider_name: pulumi.Input[Optional[_builtins.str]] = None,
+                                               search: pulumi.Input[Optional[_builtins.str]] = None,
                                                opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetAiRuntimeControlVirtualKeysResult]:
     """
     Use this data source to get the list of virtual keys configured for your customer
