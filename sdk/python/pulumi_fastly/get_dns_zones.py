@@ -101,7 +101,7 @@ def get_dns_zones(total: Optional[_builtins.int] = None,
         id=pulumi.get(__ret__, 'id'),
         total=pulumi.get(__ret__, 'total'),
         zones=pulumi.get(__ret__, 'zones'))
-def get_dns_zones_output(total: pulumi.Input[Optional[Optional[_builtins.int]]] = None,
+def get_dns_zones_output(total: pulumi.Input[Optional[_builtins.int]] = None,
                          opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetDnsZonesResult]:
     """
     Use this data source to get a list of Fastly DNS Zones.

@@ -101,7 +101,7 @@ def get_tls_activation_ids(certificate_id: Optional[_builtins.str] = None,
         certificate_id=pulumi.get(__ret__, 'certificate_id'),
         id=pulumi.get(__ret__, 'id'),
         ids=pulumi.get(__ret__, 'ids'))
-def get_tls_activation_ids_output(certificate_id: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+def get_tls_activation_ids_output(certificate_id: pulumi.Input[Optional[_builtins.str]] = None,
                                   opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[GetTlsActivationIdsResult]:
     """
     Use this data source to get the list of TLS Activation identifiers in Fastly.
